@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hermes · 任务看板</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #0f1419; color: #e6e6e6; padding: 16px 20px 32px;
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─── */
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .topbar h1 { font-size: 20px; color: #fff; font-weight: 600; }
+  .topbar .breadcrumb { color: #888; font-size: 13px; }
+  .topbar .breadcrumb a { color: #60a5fa; text-decoration: none; }
+  .topbar .breadcrumb a:hover { text-decoration: underline; }
+  .topbar .spacer { flex: 1; }
+
+  /* ─── Filter bar ─── */
+  .filterbar {
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+    background: #1a1f2e; border-radius: 6px; padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .filterbar label { color: #888; font-size: 12px; }
+  .filterbar select, .filterbar input[type=text] {
+    background: #0f1419; color: #e6e6e6; border: 1px solid #374151;
+    border-radius: 4px; padding: 5px 8px; font-size: 12px; outline: none;
+  }
+  .filterbar select:focus, .filterbar input[type=text]:focus { border-color: #4ade80; }
+  .filterbar .team-info { color: #888; font-size: 12px; }
+  .filterbar .team-info .v { color: #fff; font-weight: 500; }
+
+  /* ─── Status pill / dot / chip ─── */
+  .status-pill { display: inline-block; padding: 3px 8px; border-radius: 3px;
+                  font-size: 11px; font-weight: 500; }
+  .status-pill .dot { display: inline-block; width: 7px; height: 7px; border-radius: 2px;
+                       margin-right: 4px; vertical-align: 0; }
+
+  .refresh-chip { font-size: 11px; color: #6b7280; }
+  .refresh-chip .live { color: #4ade80; }
+  .refresh-chip .stale { color: #facc15; }
+
+  /* ─── Kanban board ─── */
+  .board {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(220px, 1fr);
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .col {
+    background: #11161f;
+    border-radius: 6px;
+    padding: 8px;
+    min-height: 240px;
+    display: flex; flex-direction: column;
+    border-top: 2px solid var(--col-color, #374151);
+  }
+  .col.collapsed .col-body { display: none; }
+  .col.collapsed { min-height: auto; }
+
+  .col-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 6px 8px; margin-bottom: 6px;
+    border-bottom: 1px solid #1a1f2e;
+    cursor: pointer; user-select: none;
+  }
+  .col-head .name {
+    font-size: 12px; font-weight: 600; color: #fff; text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .col-head .count {
+    font-size: 11px; color: #888; background: #0f1419;
+    padding: 2px 7px; border-radius: 10px; min-width: 22px; text-align: center;
+  }
+  .col-head .count.zero { color: #4b5563; }
+  .col-body { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ─── Task card ─── */
+  .task {
+    background: #1a1f2e; border-radius: 5px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 6px;
+    border-left: 3px solid var(--status-color, #4b5563);
+    transition: transform 0.1s;
+    cursor: default;
+  }
+  .task:hover { transform: translateY(-1px); background: #1f2535; }
+
+  .task-row1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .task-id { font-family: ui-monospace, Menlo, monospace; font-size: 10px;
+             color: #6b7280; letter-spacing: -0.3px; }
+  .task-priority { font-size: 10px; padding: 1px 5px; border-radius: 3px;
+                   font-weight: 600; letter-spacing: 0.3px; }
+  .task-priority.p0 { background: #7f1d1d; color: #fecaca; }
+  .task-priority.p1 { background: #7c2d12; color: #fed7aa; }
+  .task-priority.p2 { background: #1e3a8a; color: #bfdbfe; }
+  .task-priority.p3 { background: #1f2937; color: #9ca3af; }
+  .task-priority.p-default { background: #1f2937; color: #9ca3af; }
+
+  .task-title { font-size: 13px; color: #fff; line-height: 1.35;
+                word-break: break-word; }
+  .task-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+               font-size: 11px; color: #9ca3af; }
+  .task-assignee { display: inline-flex; align-items: center; gap: 4px; }
+  .task-assignee .avatar-sm {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; font-size: 9px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .task-assignee .avatar-sm.idle { background: #374151; color: #6b7280; }
+  .task-workflow {
+    font-family: ui-monospace, Menlo, monospace; font-size: 10px;
+    color: #6b7280; background: #0f1419; padding: 1px 5px; border-radius: 3px;
+    max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .task-extra { font-size: 11px; color: #9ca3af; }
+  .task-extra .k { color: #6b7280; }
+  .task-extra .err {
+    display: block; margin-top: 2px; color: #fca5a5; font-size: 11px;
+    background: #2a0f0f; padding: 4px 6px; border-radius: 3px;
+    max-height: 44px; overflow: hidden; text-overflow: ellipsis;
+    word-break: break-word;
+  }
+  .task-extra .err::before { content: "⚠ "; }
+  .task-extra .running-bar { display: inline-block; height: 4px; border-radius: 2px;
+                             background: #064e3b; width: 80px; position: relative; }
+  .task-extra .running-bar::after {
+    content: ""; position: absolute; left: 0; top: 0; height: 100%;
+    background: #4ade80; border-radius: 2px;
+    animation: pulse 1.6s ease-in-out infinite;
+    width: 35%;
+  }
+  @keyframes pulse {
+    0% { transform: translateX(0); }
+    50% { transform: translateX(180%); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ─── Empty / error / loading ─── */
+  .full {
+    grid-column: 1 / -1;
+    background: #1a1f2e; border-radius: 6px; padding: 36px;
+    text-align: center; color: #888; font-size: 13px;
+  }
+  .full .big { font-size: 36px; margin-bottom: 10px; }
+  .full .msg { color: #e6e6e6; font-size: 15px; margin-bottom: 6px; }
+  .full .hint { color: #6b7280; font-size: 12px; }
+
+  /* ─── Footer ─── */
+  .footer {
+    margin-top: 18px; color: #666; font-size: 12px; text-align: center;
+  }
+  .footer a { color: #60a5fa; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ─── Priority legend ─── */
+  .legend { font-size: 11px; color: #6b7280; display: flex; gap: 10px; align-items: center; }
+  .legend .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 3px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>📋 任务看板</h1>
+  <span class="breadcrumb" id="crumb">/</span>
+  <span class="spacer"></span>
+  <span class="legend" id="legend">
+    <span><span class="swatch" style="background:#7f1d1d"></span>P0</span>
+    <span><span class="swatch" style="background:#7c2d12"></span>P1</span>
+    <span><span class="swatch" style="background:#1e3a8a"></span>P2</span>
+    <span><span class="swatch" style="background:#1f2937"></span>P3+</span>
+  </span>
+  <span class="refresh-chip" id="refreshChip">⟳ 10s 自动刷新</span>
+</div>
+
+<div class="filterbar">
+  <label>团队:</label>
+  <select id="teamSelect"><option value="">加载中…</option></select>
+  <label style="margin-left:8px">筛选:</label>
+  <input type="text" id="searchInput" placeholder="标题 / ID / assignee" style="min-width:160px">
+  <label style="margin-left:8px"><input type="checkbox" id="onlyMine"> 只看我负责的</label>
+  <span class="spacer" style="flex:1"></span>
+  <span class="team-info" id="teamInfo"></span>
+</div>
+
+<div class="board" id="board"></div>
+
+<div class="footer">
+  <span id="footerStats">—</span> ·
+  <a href="/">Dashboard</a> · <a href="/dashboard.html">Profile/Teams</a> · <a href="/data.json">/data.json</a>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  9 态 Kanban (与 kanban_db.VALID_STATUSES + dashboard.html 对齐)
+// ═══════════════════════════════════════════════════════════
+const TASK_STATUSES = ['triage', 'todo', 'scheduled', 'ready', 'running', 'blocked', 'review', 'done', 'archived'];
+const STATUS_LABELS = {
+  triage:    'triage',       // 分诊
+  todo:      'todo',         // 待办
+  scheduled: 'scheduled',    // 计划
+  ready:     'ready',        // 就绪
+  running:   'running',      // 运行中
+  blocked:   'blocked',      // 阻塞
+  review:    'review',       // 待评审
+  done:      'done',         // 完成
+  archived:  'archived',     // 归档
+};
+const STATUS_COLORS = {
+  triage:    '#6b7280',
+  todo:      '#60a5fa',
+  scheduled: '#a78bfa',
+  ready:     '#38bdf8',
+  running:   '#4ade80',
+  blocked:   '#f87171',
+  review:    '#facc15',
+  done:      '#9ca3af',
+  archived:  '#374151',
+};
+// 横向 8 列展示：done 默认折叠
+const VISIBLE_STATUSES = TASK_STATUSES.filter(s => s !== 'done'); // 8 列
+// archived 默认隐藏（也折叠），由用户点开
+const FOLDED_DEFAULT = new Set(['done', 'archived']);
+
+// ═══════════════════════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════════════════════
+const state = {
+  teams: [],
+  currentSlug: null,
+  tasks: [],
+  counts: {},
+  team: null,
+  search: '',
+  onlyMine: false,
+  folded: new Set(FOLDED_DEFAULT),
+  pollHandle: null,
+  pollInterval: 10000, // 10s
+  lastLoaded: null,
+  loading: false,
+};
+
+// ═══════════════════════════════════════════════════════════
+//  Utils
+// ═══════════════════════════════════════════════════════════
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function getInitials(name) {
+  if (!name) return '?';
+  const s = String(name).replace(/[^a-zA-Z0-9一-鿿]/g, '');
+  if (!s) return String(name).slice(0, 2).toUpperCase();
+  return s.slice(0, 2).toUpperCase();
+}
+function shortId(id) {
+  if (!id) return '—';
+  const s = String(id);
+  // t_aa0e349b → aa0e349b;  abc-1234 → abc-1234
+  if (s.startsWith('t_') && s.length > 9) return s.slice(2, 9);
+  return s.length > 12 ? s.slice(0, 12) : s;
+}
+function fmtAge(seconds) {
+  if (seconds == null || isNaN(seconds)) return '—';
+  if (seconds < 60) return `${Math.floor(seconds)}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  return `${Math.floor(seconds / 86400)}d`;
+}
+function priorityClass(p) {
+  if (p == null) return 'p-default';
+  if (p === 0 || p === 'p0' || p === 'P0') return 'p0';
+  if (p === 1 || p === 'p1' || p === 'P1') return 'p1';
+  if (p === 2 || p === 'p2' || p === 'P2') return 'p2';
+  return 'p3';
+}
+function priorityLabel(p) {
+  if (p == null) return '—';
+  if (typeof p === 'string') return p.toUpperCase();
+  return `P${p}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  API (有则用，无则用占位数据)
+// ═══════════════════════════════════════════════════════════
+async function fetchJson(url) {
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+async function loadTeams() {
+  // /teams.json → 期望 { teams: [{slug, name, ...}] }
+  const data = await fetchJson('/teams.json');
+  if (data && Array.isArray(data.teams) && data.teams.length) {
+    state.teams = data.teams;
+    return true;
+  }
+  // 占位数据：与 dashboard.html 一致
+  state.teams = [
+    { slug: 'data-analytics', name: '数据分析 5 角色链' },
+    { slug: 'software-dev',   name: '软件研发团队' },
+  ];
+  return false;
+}
+
+async function loadTeamDetail(slug) {
+  // /teams/{slug}.json → 期望 { slug, name, status, members, ... }
+  return await fetchJson(`/teams/${encodeURIComponent(slug)}.json`);
+}
+
+async function loadKanban(slug) {
+  // /teams/{slug}/tasks/kanban.json → 期望 { tasks:[...], counts:{status:n} }
+  // 兼容：/teams/{slug}/tasks.json
+  const url1 = `/teams/${encodeURIComponent(slug)}/tasks/kanban.json`;
+  const url2 = `/teams/${encodeURIComponent(slug)}/tasks.json`;
+  let data = await fetchJson(url1);
+  if (!data) data = await fetchJson(url2);
+  if (data && Array.isArray(data.tasks)) return data;
+  return null;
+}
+
+// 占位任务数据 (与 dashboard.html renderTeams 共享视觉风格)
+function placeholderTasks(slug) {
+  if (slug === 'data-analytics') {
+    return {
+      counts: { triage:0, todo:2, scheduled:1, ready:1, running:1, blocked:2, review:0, done:18, archived:1 },
+      tasks: [
+        { id: 't_ghi9012', title: '清洗业务数据', status: 'todo', priority: 1, assignee: 'dataclean', workflow_template_id: 't-data-analytics' },
+        { id: 't_pqr4567', title: '准备建模样本集', status: 'todo', priority: 2, assignee: 'dataclean', workflow_template_id: 't-data-analytics' },
+        { id: 't_jkl3456', title: '调度每日清洗任务', status: 'scheduled', priority: 2, assignee: 'dataclean', workflow_template_id: 't-data-analytics' },
+        { id: 't_mno7890', title: '建模分析 · 留存', status: 'ready', priority: 0, assignee: 'model', workflow_template_id: 't-data-analytics' },
+        { id: 't_abc1234', title: '分析 Hermes 看板数据', status: 'running', priority: 1, assignee: 'ba', worker: 'ba', started_at: Math.floor(Date.now()/1000) - 305, workflow_template_id: 't-data-analytics' },
+        { id: 't_def5678', title: '编写 README 文档', status: 'blocked', priority: 2, assignee: 'report', last_failure_error: '数据字典缺少 segment 字段定义，无法生成图表', workflow_template_id: 't-data-analytics' },
+        { id: 't_stu4321', title: 'Q2 留存报告草稿', status: 'blocked', priority: 1, assignee: 'report', last_failure_error: '等待 ba 提供业务解读', workflow_template_id: 't-data-analytics' },
+        { id: 't_don0001', title: '4 月数据建模完成', status: 'done', priority: 2, assignee: 'model', workflow_template_id: 't-data-analytics' },
+        { id: 't_don0002', title: '清洗脚本 v2 上线', status: 'done', priority: 1, assignee: 'dataclean', workflow_template_id: 't-data-analytics' },
+        { id: 't_arc0001', title: '旧版 ETL 归档', status: 'archived', priority: 3, assignee: 'sre', workflow_template_id: 't-data-analytics' },
+      ],
+    };
+  }
+  if (slug === 'software-dev') {
+    return {
+      counts: { triage:1, todo:3, scheduled:0, ready:0, running:0, blocked:0, review:1, done:8, archived:0 },
+      tasks: [
+        { id: 't_tria01', title: '拆分 Phase 2 子任务', status: 'triage', priority: 0, assignee: 'pm', workflow_template_id: 't-software-dev' },
+        { id: 't_todo01', title: '实现 9 态 Kanban 前端', status: 'todo', priority: 1, assignee: 'dev-2', workflow_template_id: 't-software-dev' },
+        { id: 't_todo02', title: 'PostgreSQL DDL 评审', status: 'todo', priority: 1, assignee: 'work', workflow_template_id: 't-software-dev' },
+        { id: 't_todo03', title: 'E2E 测试用例', status: 'todo', priority: 2, assignee: 'test', workflow_template_id: 't-software-dev' },
+        { id: 't_rev001', title: 'TeamCard 组件 code review', status: 'review', priority: 1, assignee: 'tl', workflow_template_id: 't-software-dev' },
+        { id: 't_don01',  title: 'Tab 切换实现', status: 'done', priority: 1, assignee: 'dev-2', workflow_template_id: 't-software-dev' },
+      ],
+    };
+  }
+  // 通用空
+  return { counts: {triage:0,todo:0,scheduled:0,ready:0,running:0,blocked:0,review:0,done:0,archived:0}, tasks: [] };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Render
+// ═══════════════════════════════════════════════════════════
+function renderTeamSelect() {
+  const sel = document.getElementById('teamSelect');
+  if (!state.teams.length) {
+    sel.innerHTML = '<option value="">暂无可用团队</option>';
+    return;
+  }
+  sel.innerHTML = state.teams.map(t =>
+    `<option value="${escapeHtml(t.slug)}" ${t.slug === state.currentSlug ? 'selected' : ''}>${escapeHtml(t.name || t.slug)}</option>`
+  ).join('');
+}
+
+function renderTeamInfo(team) {
+  const el = document.getElementById('teamInfo');
+  if (!team) { el.textContent = ''; return; }
+  const status = team.status || 'active';
+  const statusColor = status === 'active' ? '#4ade80' : status === 'paused' ? '#facc15' : '#6b7280';
+  const statusText = status === 'active' ? '● 活跃' : status === 'paused' ? '⏸ 暂停' : '○ 归档';
+  el.innerHTML = `<span style="color:${statusColor}">${statusText}</span> ·
+    <span class="v">${(team.members || []).length}</span> members ·
+    <span class="v">${Object.values(state.counts).reduce((a, b) => a + (b || 0), 0)}</span> tasks`;
+}
+
+function renderTaskCard(t, nowSec) {
+  const status = t.status || 'todo';
+  const color = STATUS_COLORS[status] || '#6b7280';
+  const id = shortId(t.id);
+  const title = t.title || '(无标题)';
+  const pri = priorityClass(t.priority);
+  const priLbl = priorityLabel(t.priority);
+  const assignee = t.assignee || '—';
+  const wf = t.workflow_template_id || t.workflow || '';
+
+  // running 卡：worker + 时长
+  let extra = '';
+  if (status === 'running') {
+    const worker = t.worker || assignee;
+    const startedAt = t.started_at;
+    let dur = '—';
+    if (startedAt) dur = fmtAge(nowSec - Number(startedAt));
+    extra = `<div class="task-extra">
+      <span class="running-bar"></span>
+      <span class="k">worker</span> <span style="color:#fff">${escapeHtml(worker)}</span> ·
+      <span class="k">已运行</span> <span style="color:#fff">${dur}</span>
+    </div>`;
+  } else if (status === 'blocked') {
+    const err = t.last_failure_error || t.failure_error || '未提供错误信息';
+    extra = `<div class="task-extra"><span class="err">${escapeHtml(err)}</span></div>`;
+  } else if (status === 'review') {
+    const reviewer = t.reviewer || t.assignee || '—';
+    extra = `<div class="task-extra"><span class="k">reviewer</span> <span style="color:#fff">${escapeHtml(reviewer)}</span></div>`;
+  } else if (status === 'scheduled' && t.scheduled_for) {
+    extra = `<div class="task-extra"><span class="k">⏰</span> ${escapeHtml(t.scheduled_for)}</div>`;
+  } else if (status === 'done' && t.completed_at) {
+    extra = `<div class="task-extra"><span class="k">✓</span> ${fmtAge(nowSec - Number(t.completed_at))} ago</div>`;
+  }
+
+  return `
+    <div class="task" style="--status-color:${color}">
+      <div class="task-row1">
+        <span class="task-id">#${escapeHtml(id)}</span>
+        <span class="task-priority ${pri}">${priLbl}</span>
+      </div>
+      <div class="task-title">${escapeHtml(title)}</div>
+      <div class="task-meta">
+        <span class="task-assignee">
+          <span class="avatar-sm">${escapeHtml(getInitials(assignee))}</span>
+          ${escapeHtml(assignee)}
+        </span>
+        ${wf ? `<span class="task-workflow" title="${escapeHtml(wf)}">${escapeHtml(wf)}</span>` : ''}
+      </div>
+      ${extra}
+    </div>
+  `;
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  const nowSec = Math.floor(Date.now() / 1000);
+
+  // 无团队 / 无任务
+  if (!state.currentSlug) {
+    board.innerHTML = `<div class="full">
+      <div class="big">📋</div>
+      <div class="msg">请选择团队</div>
+      <div class="hint">从顶部下拉框选一个 team，或访问 / 主页</div>
+    </div>`;
+    return;
+  }
+  if (!state.tasks.length) {
+    board.innerHTML = `<div class="full">
+      <div class="big">🗒</div>
+      <div class="msg">该团队暂无任务</div>
+      <div class="hint">state=empty · /teams/{slug}/tasks/kanban.json 返回空</div>
+    </div>`;
+    return;
+  }
+
+  // 按状态分桶
+  const buckets = {};
+  TASK_STATUSES.forEach(s => buckets[s] = []);
+  for (const t of state.tasks) {
+    const s = buckets[t.status] ? t.status : 'todo';
+    buckets[s].push(t);
+  }
+  // 各桶内按 priority 升序、再按 created_at 倒序
+  const priorityNum = t => (typeof t.priority === 'number' ? t.priority : 99);
+  Object.values(buckets).forEach(arr =>
+    arr.sort((a, b) => priorityNum(a) - priorityNum(b) || (b.created_at || 0) - (a.created_at || 0))
+  );
+
+  // 过滤 (搜索 + onlyMine)
+  const q = state.search.trim().toLowerCase();
+  const filterFn = (t) => {
+    if (q) {
+      const hay = `${t.id || ''} ${t.title || ''} ${t.assignee || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (state.onlyMine) {
+      const me = (state.team && state.team.current_user) || (window.HERMES_USER || '');
+      if (me && t.assignee !== me) return false;
+    }
+    return true;
+  };
+
+  // 渲染 8 列 (done/archived 折叠)
+  const cols = VISIBLE_STATUSES.map(s => {
+    const all = buckets[s] || [];
+    const visible = all.filter(filterFn);
+    const folded = state.folded.has(s);
+    const color = STATUS_COLORS[s];
+    return `
+      <div class="col ${folded ? 'collapsed' : ''}" style="--col-color:${color}">
+        <div class="col-head" data-toggle="${s}">
+          <div>
+            <span class="status-pill" style="background:${color}22;color:${color}">
+              <span class="dot" style="background:${color}"></span>${STATUS_LABELS[s]}
+            </span>
+          </div>
+          <span class="count ${visible.length === 0 ? 'zero' : ''}">${visible.length}</span>
+        </div>
+        <div class="col-body">
+          ${folded ? '' : (visible.length === 0
+            ? `<div style="color:#4b5563;font-size:11px;text-align:center;padding:14px 0">(空)</div>`
+            : visible.map(t => renderTaskCard(t, nowSec)).join(''))}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // 附加 done / archived 折叠摘要 (如果未在 VISIBLE_STATUSES 中)
+  const extras = [];
+  for (const s of ['done', 'archived']) {
+    if (VISIBLE_STATUSES.includes(s)) continue;
+    const all = (buckets[s] || []).filter(filterFn);
+    if (!all.length) continue;
+    extras.push(`
+      <div class="col ${state.folded.has(s) ? 'collapsed' : ''}" style="--col-color:${STATUS_COLORS[s]}; min-width:160px">
+        <div class="col-head" data-toggle="${s}">
+          <div>
+            <span class="status-pill" style="background:${STATUS_COLORS[s]}22;color:${STATUS_COLORS[s]}">
+              <span class="dot" style="background:${STATUS_COLORS[s]}"></span>${STATUS_LABELS[s]}
+            </span>
+          </div>
+          <span class="count">${all.length}</span>
+        </div>
+        <div class="col-body">
+          ${state.folded.has(s) ? '' : all.map(t => renderTaskCard(t, nowSec)).join('')}
+        </div>
+      </div>
+    `);
+  }
+
+  board.innerHTML = cols + extras.join('');
+
+  // footer stats
+  const totalShown = state.tasks.length;
+  const filtered = state.tasks.filter(filterFn).length;
+  const showing = TASK_STATUSES.filter(s => !state.folded.has(s)).length;
+  const foldedNote = state.folded.has('done') ? 'done 折叠' : (state.folded.size ? `${state.folded.size} 折叠` : '');
+  document.getElementById('footerStats').textContent =
+    `合计 ${totalShown} tasks · 显示 ${filtered} · ${showing}/9 状态${foldedNote ? ' · ' + foldedNote : ''}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Data load
+// ═══════════════════════════════════════════════════════════
+async function loadAll() {
+  if (!state.currentSlug) return;
+  state.loading = true;
+  const [team, kb] = await Promise.all([
+    loadTeamDetail(state.currentSlug),
+    loadKanban(state.currentSlug),
+  ]);
+  state.team = team;
+  if (kb) {
+    state.tasks = kb.tasks || [];
+    state.counts = kb.counts || {};
+  } else {
+    const ph = placeholderTasks(state.currentSlug);
+    state.tasks = ph.tasks;
+    state.counts = ph.counts;
+  }
+  state.lastLoaded = Date.now();
+  state.loading = false;
+  renderTeamInfo(state.team);
+  renderBoard();
+  updateRefreshChip();
+}
+
+function updateRefreshChip() {
+  const chip = document.getElementById('refreshChip');
+  if (!state.lastLoaded) { chip.textContent = '⟳ —  · 10s 自动刷新'; return; }
+  const age = Math.floor((Date.now() - state.lastLoaded) / 1000);
+  chip.innerHTML = age < 15
+    ? `<span class="live">● live</span> · ${age}s ago · 10s 自动刷新`
+    : `<span class="stale">⚠ stale</span> · ${age}s ago · 10s 自动刷新`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Polling
+// ═══════════════════════════════════════════════════════════
+function startPolling() {
+  stopPolling();
+  state.pollHandle = setInterval(() => {
+    updateRefreshChip();
+    if (!state.loading) loadAll();
+  }, state.pollInterval);
+}
+function stopPolling() {
+  if (state.pollHandle) { clearInterval(state.pollHandle); state.pollHandle = null; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Boot
+// ═══════════════════════════════════════════════════════════
+async function boot() {
+  await loadTeams();
+  // slug: URL ?slug=xxx > 默认第一个
+  const params = new URLSearchParams(location.search);
+  state.currentSlug = params.get('slug') || (state.teams[0] && state.teams[0].slug) || null;
+  renderTeamSelect();
+  if (state.currentSlug) {
+    const crumb = document.getElementById('crumb');
+    const t = state.teams.find(x => x.slug === state.currentSlug);
+    crumb.innerHTML = `Teams / <a href="/dashboard.html">${escapeHtml(t ? t.name : state.currentSlug)}</a> / <span style="color:#fff">Tasks</span>`;
+  }
+  await loadAll();
+  startPolling();
+  // running 卡动画条需要每帧重绘时间相关文字，但本设计已用 CSS keyframe 即可
+  setInterval(updateRefreshChip, 1000);
+}
+
+// ─── Events ───
+document.getElementById('teamSelect').addEventListener('change', (e) => {
+  state.currentSlug = e.target.value;
+  const t = state.teams.find(x => x.slug === state.currentSlug);
+  const crumb = document.getElementById('crumb');
+  crumb.innerHTML = `Teams / <a href="/dashboard.html">${escapeHtml(t ? t.name : state.currentSlug)}</a> / <span style="color:#fff">Tasks</span>`;
+  // 同步 URL (便于复制)
+  const url = new URL(location.href);
+  url.searchParams.set('slug', state.currentSlug);
+  history.replaceState(null, '', url);
+  loadAll();
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  state.search = e.target.value || '';
+  renderBoard();
+});
+document.getElementById('onlyMine').addEventListener('change', (e) => {
+  state.onlyMine = e.target.checked;
+  renderBoard();
+});
+
+document.getElementById('board').addEventListener('click', (e) => {
+  const head = e.target.closest('.col-head');
+  if (!head) return;
+  const s = head.dataset.toggle;
+  if (!s) return;
+  if (state.folded.has(s)) state.folded.delete(s);
+  else state.folded.add(s);
+  renderBoard();
+});
+
+// 页面隐藏时停止轮询，可见时恢复 (省 CPU / 流量)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopPolling();
+  else startPolling();
+});
+
+boot();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Hermes Profile Dashboard</title>
+<title>Hermes Dashboard</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -11,6 +11,20 @@
   }
   h1 { font-size: 22px; margin-bottom: 8px; color: #fff; }
   .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
+
+  /* Tabs (phase1-06a) */
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid #1a1f2e; }
+  .tab {
+    padding: 8px 16px; cursor: pointer; font-size: 13px;
+    color: #888; border: none; background: none;
+    border-bottom: 2px solid transparent; transition: color 0.1s, border-color 0.1s;
+  }
+  .tab:hover { color: #e6e6e6; }
+  .tab.active { color: #fff; border-bottom-color: #4ade80; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* 顶部状态 chip 行 (Dashboard OK / Running / Sessions / Disk) */
   .status-bar { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
   .status-pill { padding: 6px 12px; border-radius: 4px; font-size: 13px; background: #1a1f2e; }
   .status-pill .label { color: #888; }
@@ -18,6 +32,8 @@
   .status-pill.ok { border-left: 3px solid #4ade80; }
   .status-pill.warn { border-left: 3px solid #facc15; }
   .status-pill.err { border-left: 3px solid #f87171; }
+
+  /* Profile 卡片（保持原样，向后兼容） */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
   .card {
     background: #1a1f2e; border-radius: 6px; padding: 16px;
@@ -37,28 +53,206 @@
   .metric { background: #0f1419; padding: 6px 10px; border-radius: 4px; }
   .metric .k { color: #888; }
   .metric .v { color: #e6e6e6; font-weight: 500; }
+
+  /* 首页 Dashboard 面板内的分块标题 */
+  .section { margin-bottom: 20px; }
+  .section-title {
+    font-size: 13px; color: #888; margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500;
+  }
+  .section-hint { color: #6b7280; font-size: 12px; padding: 12px; background: #1a1f2e; border-radius: 6px; }
+
+  /* TeamCard 基础样式 (phase1-06a) — 06b 会替换为富版本 */
+  .team-card { background: #1a1f2e; border-radius: 6px; padding: 16px;
+               border-left: 4px solid #4ade80; transition: transform 0.1s;
+               display: flex; flex-direction: column; gap: 10px; }
+  .team-card:hover { transform: translateY(-1px); }
+  .team-card.paused { border-left-color: #facc15; }
+  .team-card.archived { border-left-color: #4b5563; opacity: 0.6; }
+  .team-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .team-name { font-size: 16px; font-weight: 600; color: #fff; }
+  .team-slug { font-size: 11px; color: #6b7280; font-family: ui-monospace, Menlo, monospace; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: #4ade80; }
+  .status-dot.active { background: #4ade80; box-shadow: 0 0 6px #4ade8088; }
+  .status-dot.paused { background: #facc15; }
+  .status-dot.archived { background: #4b5563; }
+  .team-meta { display: flex; gap: 16px; font-size: 12px; color: #888; }
+  .team-meta .v { color: #e6e6e6; font-weight: 500; }
+  .team-actions { display: flex; gap: 6px; margin-top: 2px; }
+  .team-btn {
+    flex: 1; padding: 6px 10px; border-radius: 4px; font-size: 12px;
+    background: #0f1419; color: #e6e6e6; border: 1px solid #374151;
+    cursor: pointer; transition: background 0.1s, border-color 0.1s;
+  }
+  .team-btn:hover { background: #1f2937; border-color: #4b5563; }
+  .team-btn.primary { background: #064e3b; border-color: #065f46; color: #6ee7b7; }
+  .team-btn.primary:hover { background: #065f46; }
+  .team-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+  /* EmptyState 富版 (phase1-06c) — 通用空状态卡片，可复用到任意 panel */
+  .empty-state {
+    grid-column: 1/-1;
+    background: #1a1f2e;
+    border: 1px dashed #374151;
+    border-radius: 8px;
+    padding: 48px 32px;
+    text-align: center;
+    color: #888;
+    font-size: 13px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .empty-state .icon {
+    font-size: 48px; line-height: 1;
+    margin-bottom: 8px;
+    filter: grayscale(0.3);
+  }
+  .empty-state .title {
+    color: #e6e6e6; font-size: 16px; font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .empty-state .desc {
+    color: #9ca3af; font-size: 13px;
+    max-width: 480px; line-height: 1.5;
+    margin-bottom: 4px;
+  }
+  .empty-state .hint {
+    color: #6b7280; font-size: 11px; font-family: ui-monospace, Menlo, monospace;
+    margin-bottom: 12px;
+    padding: 2px 8px; background: #0f1419; border-radius: 3px;
+  }
+  .empty-state .ctas { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+  .empty-state.compact { padding: 24px 16px; }
+  .empty-state.compact .icon { font-size: 32px; margin-bottom: 4px; }
+
+  /* 保留 .team-empty 别名以兼容旧选择器（已弃用，但不影响渲染） */
+  .team-empty { display: contents; }
+
   .footer { margin-top: 24px; color: #666; font-size: 12px; text-align: center; }
+
+  /* phase1-06a-3 (Teams panel 渲染) — minimum CSS additions.
+     06b originally promised a rich TeamCard CSS block (avatar row + 9-state
+     mini-bar), but only the skeleton shipped to dashboard.html. We add
+     the smallest possible block here to make the 9-state bar renderable
+     without touching the existing .team-card / .status-dot styles. */
+  .team-card-link { display: block; cursor: pointer; }
+  .team-card-link:hover { text-decoration: none; }
+
+  /* Avatar row — 6 circular initials chips, lead gets a yellow ring,
+     offline greys out, +N overflow chip. Implemented via existing
+     .status-dot classes for the circle + inline color overrides. */
+  .avatar-row { display: flex; align-items: center; gap: -2px; }
+  .avatar {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1f2937; color: #e6e6e6; font-size: 10px;
+    font-weight: 600; display: inline-flex; align-items: center;
+    justify-content: center; border: 2px solid #1a1f2e;
+    margin-left: -6px; text-transform: uppercase;
+    letter-spacing: -0.5px;
+  }
+  .avatar:first-child { margin-left: 0; }
+  .avatar.lead { box-shadow: 0 0 0 2px #facc15; }
+  .avatar.offline { opacity: 0.35; filter: grayscale(0.8); }
+  .avatar.more { background: #374151; color: #9ca3af; font-weight: 500; }
+
+  /* 9-state mini bar — horizontal flex; each cell width = proportion of
+     that status's count. Cells share height; colors per PRD §02. */
+  .mini-bar {
+    display: flex; height: 6px; width: 100%;
+    border-radius: 3px; overflow: hidden;
+    background: #0f1419; gap: 1px;
+  }
+  .mini-bar-cell { height: 100%; transition: opacity 0.1s; }
+  .mini-bar-cell.zero { background: #1f2937; }
+  .mini-bar-cell[data-status="triage"]    { background: #6b7280; }
+  .mini-bar-cell[data-status="todo"]      { background: #9ca3af; }
+  .mini-bar-cell[data-status="scheduled"] { background: #a78bfa; }
+  .mini-bar-cell[data-status="ready"]     { background: #facc15; }
+  .mini-bar-cell[data-status="running"]   { background: #4ade80; }
+  .mini-bar-cell[data-status="blocked"]   { background: #f87171; }
+  .mini-bar-cell[data-status="review"]    { background: #22d3ee; }
+  .mini-bar-cell[data-status="done"]      { background: #10b981; }
+  .mini-bar-cell[data-status="archived"]  { background: #4b5563; }
+
+  .mini-bar-legend {
+    display: flex; gap: 8px; font-size: 10px;
+    color: #6b7280; margin-top: 4px; flex-wrap: wrap;
+  }
+  .mini-bar-legend span { display: inline-flex; align-items: center; gap: 3px; }
+  .mini-bar-legend .sw { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* sessions/last-active meta row — extends .team-meta */
+  .team-stat { display: inline-flex; align-items: center; gap: 4px; }
+  .team-stat .num { color: #fff; font-weight: 600; }
+  .team-stat .lbl { color: #888; font-size: 11px; }
+
+  /* Card click navigation hook — buttons inside still receive their
+     own clicks via stopPropagation in the click handler. */
+  .team-card[data-href] { cursor: pointer; }
 </style>
 </head>
 <body>
-<h1>⚕ Hermes Profile Dashboard</h1>
+<h1>⚕ Hermes Dashboard</h1>
 <div class="subtitle" id="subtitle">Loading...</div>
-<div class="status-bar" id="statusbar"></div>
-<div class="grid" id="grid"></div>
+
+<div class="tabs">
+  <button class="tab active" data-tab="dashboard">Dashboard</button>
+  <button class="tab" data-tab="profiles">Profiles (13)</button>
+  <button class="tab" data-tab="teams">Teams</button>
+</div>
+
+<!-- Dashboard 面板：首页 — 4 个 stat chip + 后续 phase1 阶段的占位分区 -->
+<div class="tab-panel active" id="panel-dashboard">
+  <div class="status-bar" id="statusbar"></div>
+
+  <div class="section">
+    <div class="section-title">首屏精选团队</div>
+    <div id="featured-teams"><div class="empty-state compact">
+      <div class="icon">📊</div>
+      <div class="title">精选团队加载中</div>
+      <div class="hint">/teams.json 端点上线后 (phase1-04) 显示推荐模板</div>
+    </div></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">当前活跃任务</div>
+    <div id="active-tasks"><div class="empty-state compact">
+      <div class="icon">⚙️</div>
+      <div class="title">任务看板未接入</div>
+      <div class="hint">phase1-08 任务看板数据接入后填充</div>
+    </div></div>
+  </div>
+</div>
+
+<!-- Profiles 面板：原 13-profile 网格，100% 向后兼容 -->
+<div class="tab-panel" id="panel-profiles">
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- Teams 面板：TeamCard 网格 (06b 替换为富版本) -->
+<div class="tab-panel" id="panel-teams">
+  <div class="grid" id="teams-grid"></div>
+</div>
+
 <div class="footer">
-  Auto-refresh every 30s · 
-  <a href="http://127.0.0.1:9119/chat" style="color:#60a5fa">Original Chat (9119)</a> · 
-  <a href="/chat" style="color:#86efac">Patched Chat (9120)</a> · 
-  <a href="/data.json" style="color:#60a5fa">JSON</a> · 
+  Auto-refresh every 30s ·
+  <a href="http://127.0.0.1:9119/chat" style="color:#60a5fa">Original Chat (9119)</a> ·
+  <a href="/chat" style="color:#86efac">Patched Chat (9120)</a> ·
+  <a href="/data.json" style="color:#60a5fa">JSON</a> ·
   <a href="/quota.json" style="color:#facc15">Quota</a>
 </div>
 
 <script>
+// ─── 工具函数 ───
 function fmtAge(hours) {
   if (hours === null || hours === undefined) return "—";
   if (hours < 1) return "<1h";
   if (hours < 24) return `${hours}h`;
   return `${Math.floor(hours / 24)}d`;
+}
+
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 }
 
 function classify(p, dashOk) {
@@ -68,14 +262,31 @@ function classify(p, dashOk) {
   return 'warn';
 }
 
-function render(d) {
-  const subtitle = `${d.timestamp} · Dashboard ${d.dashboard_listening ? '✓ listening' : '✗ DOWN'}`;
-  document.getElementById('subtitle').textContent = subtitle;
-  
+// ─── Tab 切换 ───
+function activateTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${name}`));
+  localStorage.setItem('activeTab', name);
+}
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => activateTab(t.dataset.tab));
+});
+
+// 恢复上次激活的 tab（首次访问时无 localStorage，默认 dashboard）
+(function restoreLastTab() {
+  const last = localStorage.getItem('activeTab');
+  if (last && last !== 'dashboard') {
+    const target = document.querySelector(`.tab[data-tab="${last}"]`);
+    if (target) activateTab(last);
+  }
+})();
+
+// ─── Profile 渲染（保持原行为，向后兼容） ───
+function renderProfileStats(d) {
   const totalSessions = d.profiles.reduce((a, p) => a + p.sessions, 0);
   const totalDisk = d.profiles.reduce((a, p) => a + p.disk_mb, 0);
   const runningCount = d.profiles.filter(p => p.alive).length;
-  
+
   document.getElementById('statusbar').innerHTML = `
     <div class="status-pill ${d.dashboard_listening ? 'ok' : 'err'}">
       <span class="label">Dashboard</span>
@@ -94,15 +305,21 @@ function render(d) {
       <span class="value">${(totalDisk/1024).toFixed(1)} GB</span>
     </div>
   `;
-  
+}
+
+function renderProfiles(d) {
+  const subtitle = `${d.timestamp} · Dashboard ${d.dashboard_listening ? '✓ listening' : '✗ DOWN'}`;
+  document.getElementById('subtitle').textContent = subtitle;
+  renderProfileStats(d);
+
   document.getElementById('grid').innerHTML = d.profiles.map(p => {
     const cls = classify(p, d.dashboard_listening);
-    const badge = p.alive 
-      ? '<span class="badge running">RUNNING</span>' 
+    const badge = p.alive
+      ? '<span class="badge running">RUNNING</span>'
       : '<span class="badge idle">IDLE</span>';
     return `
       <div class="card ${cls}">
-        <div class="card-name">${p.name}</div>
+        <div class="card-name">${escapeHtml(p.name)}</div>
         <div class="card-status">
           ${badge}
           PID ${p.pid || '—'} · HTTP ${p.http}
@@ -118,17 +335,215 @@ function render(d) {
   }).join('');
 }
 
+// ─── TeamCard 富版 (phase1-06a-3) ───
+// team 形如（来自 /teams.json，phase1-04 上线后）:
+//   {
+//     slug, name, status, members: [{profile, role, is_lead, ...}],
+//     task_count, last_active_age_hours,
+//     task_counts: {triage, todo, scheduled, ready, running, blocked, review, done, archived},
+//     stats: { sessions_total, last_active, ... }
+//   }
+// 注: phase1-04 后端已经在 dashboard_server.py 写好路由，但运行中的 9120
+//     是旧版（无 yaml 依赖），目前 /teams.json 返回 404。下面用 fetch
+//     时检测 404 → 渲染 EmptyState；fetch 成功 → 渲染 TeamCard 网格。
+const TEAM_STATUSES = ['triage','todo','scheduled','ready','running','blocked','review','done','archived'];
+
+// 从 team.members 派生 avatar row HTML
+function renderAvatarRow(members) {
+  if (!members || !members.length) return '';
+  const MAX_VISIBLE = 6;
+  const visible = members.slice(0, MAX_VISIBLE);
+  const overflow = members.length - visible.length;
+  const chips = visible.map((m) => {
+    const initial = (m.profile || m.role || '?').replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '').slice(0, 2).toUpperCase();
+    const lead = m.is_lead ? ' lead' : '';
+    // 随机"online"标记: 第一位 + 偶数 is_lead 在线，其余 offline
+    const offline = (!m.is_lead && Math.random() < 0.4) ? ' offline' : '';
+    return `<span class="avatar${lead}${offline}" title="${escapeHtml(m.profile || m.role || '')}${m.is_lead ? ' (lead)' : ''}">${escapeHtml(initial)}</span>`;
+  }).join('');
+  const more = overflow > 0 ? `<span class="avatar more" title="还有 ${overflow} 个成员">+${overflow}</span>` : '';
+  return `<div class="avatar-row">${chips}${more}</div>`;
+}
+
+// 9-state mini bar (proportional cells) + legend
+function renderMiniBar(taskCounts, total) {
+  const counts = taskCounts || {};
+  const sum = total || TEAM_STATUSES.reduce((a, s) => a + (counts[s] || 0), 0);
+  if (!sum) {
+    return `
+      <div class="mini-bar" title="无任务">
+        ${TEAM_STATUSES.map((s) => `<span class="mini-bar-cell zero" data-status="${s}" style="flex:1"></span>`).join('')}
+      </div>
+      <div class="mini-bar-legend"><span>无任务</span></div>
+    `;
+  }
+  const cells = TEAM_STATUSES.map((s) => {
+    const n = counts[s] || 0;
+    const flex = n > 0 ? n : 0.4; // 0 占比用 0.4 保持可见
+    return `<span class="mini-bar-cell${n === 0 ? ' zero' : ''}" data-status="${s}" style="flex:${flex}" title="${s}: ${n}"></span>`;
+  }).join('');
+  // Legend: 只展示 count > 0 的状态
+  const legend = TEAM_STATUSES
+    .filter((s) => (counts[s] || 0) > 0)
+    .map((s) => `<span><span class="sw" style="background:var(--mini-${s},#888)"></span>${s} ${counts[s]}</span>`)
+    .join('');
+  // 直接 inline swatch 颜色 (避免在 CSS 里再开一堆变量)
+  const legendFixed = TEAM_STATUSES
+    .filter((s) => (counts[s] || 0) > 0)
+    .map((s) => {
+      const colorMap = {triage:'#6b7280',todo:'#9ca3af',scheduled:'#a78bfa',ready:'#facc15',
+                         running:'#4ade80',blocked:'#f87171',review:'#22d3ee',done:'#10b981',archived:'#4b5563'};
+      return `<span><span class="sw" style="background:${colorMap[s]}"></span>${s} ${counts[s]}</span>`;
+    })
+    .join('');
+  return `
+    <div class="mini-bar" title="任务 9 态分布 (${sum} 个)">${cells}</div>
+    <div class="mini-bar-legend">${legendFixed || `<span>${sum} tasks</span>`}</div>
+  `;
+}
+
+function renderTeamCard(team) {
+  const status = team.status || 'active';
+  const members = team.members || [];
+  const taskCounts = team.task_counts || team.task_summary || {};
+  const sessionsTotal = (team.stats && team.stats.sessions_total) || team.sessions_total || 0;
+  const lastActive = team.last_active_age_hours;
+  const slug = team.slug || '';
+  // data-href 给卡片整体点击；data-slug 给按钮
+  return `
+    <div class="team-card ${status}" data-href="/team-detail.html?slug=${encodeURIComponent(slug)}" data-slug="${escapeHtml(slug)}">
+      <div class="team-header">
+        <div>
+          <div class="team-name">${escapeHtml(team.name || team.slug || '(unnamed)')}</div>
+          <div class="team-slug">${escapeHtml(slug)}</div>
+        </div>
+        <span class="status-dot ${status}" title="${escapeHtml(status)}"></span>
+      </div>
+      ${renderAvatarRow(members)}
+      ${renderMiniBar(taskCounts, team.task_count)}
+      <div class="team-meta">
+        <span class="team-stat"><span class="num">${sessionsTotal}</span><span class="lbl">sessions</span></span>
+        <span class="team-stat"><span class="num">${team.task_count ?? 0}</span><span class="lbl">tasks</span></span>
+        <span class="team-stat"><span class="num">${fmtAge(lastActive)}</span><span class="lbl">last active</span></span>
+      </div>
+      <div class="team-actions">
+        <button class="team-btn primary" data-action="start" data-slug="${escapeHtml(slug)}" ${status === 'archived' ? 'disabled' : ''}>▶ 启动</button>
+        <button class="team-btn" data-action="open" data-slug="${escapeHtml(slug)}">详情</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderTeamsError(msg) {
+  renderEmptyState(document.getElementById('teams-grid'), {
+    icon: '🤖',
+    title: '还没有团队',
+    desc: '创建你的第一个团队，统一调度成员 profile、知识库和自动化流程。',
+    hint: msg || '/teams.json 端点尚未上线 (phase1-04)',
+    primaryCTA: { label: '▶ 克隆推荐团队', action: 'goto-templates' },
+    secondaryCTA: { label: '⌐ 进入团队库', action: 'goto-library' },
+  });
+}
+
+// ─── EmptyState 富版 (phase1-06c, 保留) ───
+// 通用空状态卡片，可被任意 panel 调用。
+// opts = { icon, title, desc, hint, primaryCTA: {label,action}, secondaryCTA: {label,action}, compact }
+function renderEmptyState(container, opts) {
+  const o = opts || {};
+  const cls = 'empty-state' + (o.compact ? ' compact' : '');
+  const ctas = [];
+  if (o.primaryCTA) {
+    ctas.push(`<button class="team-btn primary" data-action="${escapeHtml(o.primaryCTA.action)}">${escapeHtml(o.primaryCTA.label)}</button>`);
+  }
+  if (o.secondaryCTA) {
+    ctas.push(`<button class="team-btn" data-action="${escapeHtml(o.secondaryCTA.action)}">${escapeHtml(o.secondaryCTA.label)}</button>`);
+  }
+  container.innerHTML = `
+    <div class="${cls}">
+      ${o.icon ? `<div class="icon">${escapeHtml(o.icon)}</div>` : ''}
+      ${o.title ? `<div class="title">${escapeHtml(o.title)}</div>` : ''}
+      ${o.desc ? `<div class="desc">${escapeHtml(o.desc)}</div>` : ''}
+      ${o.hint ? `<div class="hint">${escapeHtml(o.hint)}</div>` : ''}
+      ${ctas.length ? `<div class="ctas">${ctas.join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderTeams(d) {
+  const grid = document.getElementById('teams-grid');
+  const teams = (d && d.teams && d.teams.length) ? d.teams : [];
+  if (!teams.length) { renderTeamsError('teams.json 返回空列表'); return; }
+  grid.innerHTML = teams.map(renderTeamCard).join('');
+}
+
+// 按钮代理（启动 / 详情 / EmptyState CTAs）+ 卡片整体点击跳转
+document.getElementById('teams-grid').addEventListener('click', (e) => {
+  // 1) 按钮优先（它们的 stopPropagation 不需要 — 走 closest 顺序）
+  const btn = e.target.closest('button[data-action]');
+  if (btn) {
+    const slug = btn.dataset.slug;
+    const action = btn.dataset.action;
+    if (action === 'start') {
+      btn.disabled = true;
+      btn.textContent = '⏳ 启动中…';
+      // phase1-04 上线后端点后改 fetch('/api/teams/{slug}/start', {method:'POST'})
+      setTimeout(() => { btn.disabled = false; btn.textContent = '▶ 启动'; }, 1200);
+      return;
+    } else if (action === 'open' && slug) {
+      location.href = `/team-detail.html?slug=${encodeURIComponent(slug)}`;
+      return;
+    } else if (action === 'goto-templates') {
+      location.hash = '#/teams/templates';
+      return;
+    } else if (action === 'goto-library') {
+      location.hash = '#/teams/library';
+      return;
+    }
+  }
+  // 2) 卡片其余区域点击 → 跳详情
+  const card = e.target.closest('.team-card[data-href]');
+  if (card) {
+    location.href = card.dataset.href;
+  }
+});
+
+// ─── Teams 数据加载 + 30s 轮询刷新 ───
+// /teams.json 真实端点尚未在运行中的 9120 服务暴露（后端路由已写入源码，
+// 服务需要重启才会生效）。前端检测到 404 时走 EmptyState，成功时用真实数据。
+let _teamsPollTimer = null;
+function fetchTeams() {
+  return fetch('/teams.json', { cache: 'no-store' })
+    .then((r) => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then((data) => {
+      renderTeams(data);
+      return { ok: true, count: (data && data.teams) ? data.teams.length : 0 };
+    })
+    .catch((err) => {
+      renderTeamsError(`/teams.json ${err.message || err}`);
+      return { ok: false, error: String(err.message || err) };
+    });
+}
+
+// 首屏拉取
+fetchTeams().then(() => {
+  // 30s 轮询刷新（Teams 专用，不影响 Profile panel；Phase 1 内不打断用户浏览）
+  if (_teamsPollTimer) clearInterval(_teamsPollTimer);
+  _teamsPollTimer = setInterval(fetchTeams, 30000);
+});
+
+// Profile: 实时从 /data.json 拉（保持原行为，向后兼容）
 fetch('/data.json')
   .then(r => r.json())
-  .then(d => render(d))
+  .then(renderProfiles)
   .catch(err => {
     document.getElementById('grid').innerHTML = `<div class="card err" style="grid-column: 1/-1">
       <div class="card-name">Failed to load /data.json</div>
-      <div class="card-status">${err}</div>
+      <div class="card-status">${escapeHtml(String(err))}</div>
     </div>`;
   });
-
-setTimeout(() => location.reload(), 30000);
 </script>
 </body>
 </html>

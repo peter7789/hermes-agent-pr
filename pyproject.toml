@@ -8,6 +8,12 @@ version = "0.1.0"
 description = "Hermes stack profile management dashboard (port 9120)"
 requires-python = ">=3.10"
 license = { text = "MIT" }
+# Runtime deps. Phase 1-11 (postgreSQL DDL) needs psycopg3 to actually connect;
+# `binary` bundles its own libpq so the dashboard can run on bare Python installs
+# without a system-wide libpq. Bump floor in lockstep with migrations/ scripts.
+dependencies = [
+    "psycopg[binary]>=3.1",
+]
 
 [project.optional-dependencies]
 # Dev tools (lint, format, type-check). Install with:

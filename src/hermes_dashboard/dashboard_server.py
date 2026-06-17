@@ -17,6 +17,7 @@ import subprocess
 import time
 import urllib.request
 import urllib.error
+import urllib.parse
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -222,6 +223,22 @@ def inject_onboot_progress_patch(html: str) -> str:
     return html.replace("};})();", "};" + stub_js + "})();", 1)
 
 
+# Sentinel returned by Handler._dispatch_team_api when the incoming path
+# doesn't match any of the 5 phase1-04 routes — distinct from a 404
+# payload so the generic 404 fallback in do_GET stays unambiguous.
+_NOT_HANDLED = object()
+
+
+def _not_found(path: str) -> dict:
+    """Build the JSON body for a 404 on a /teams/* or /templates.json route.
+
+    Shape is stable: ``{error: 'NOT_FOUND', path: '...'}``. The frontend
+    uses this to distinguish a missing team (render EmptyState) from a
+    transient 5xx (show retry).
+    """
+    return {"error": "NOT_FOUND", "path": path}
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     _cache = {"data": None, "ts": 0}
     _cache_ttl = 30
@@ -302,7 +319,69 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                   ensure_ascii=False, indent=2),
                        "application/json; charset=utf-8")
         else:
-            self.send_error(404)
+            # === phase1-04: Team / template / task endpoints ===
+            # Mounted before the catch-all 404 so a path under /teams/*,
+            # /templates.json, or /teams/{slug}.json never falls through.
+            from hermes_dashboard import team_api
+            payload, status = self._dispatch_team_api(path, team_api)
+            if payload is _NOT_HANDLED:
+                self.send_error(404)
+                return
+            self._send(
+                status,
+                json.dumps(payload, ensure_ascii=False, indent=2),
+                "application/json; charset=utf-8",
+            )
+
+    def _dispatch_team_api(self, path, team_api):
+        """Route a team/template/task GET to the matching team_api helper.
+
+        Returns ``(payload, status)`` on a hit. Returns the sentinel
+        ``_NOT_HANDLED`` when the path doesn't match any of the 5
+        phase1-04 routes, so ``do_GET`` can fall through to the generic
+        404. Path matching is intentionally exact (no trailing slashes,
+        no query-string noise); 404s are explicit so frontend code can
+        rely on ``{error: "NOT_FOUND", path: ...}``.
+        """
+        # Strip query string for matching; team_api doesn't care about it.
+        bare = path.split("?", 1)[0]
+
+        # 1. GET /teams.json
+        if bare == "/teams.json":
+            return team_api.list_teams_summary(), 200
+
+        # 2. GET /teams/{slug}.json
+        m = re.fullmatch(r"/teams/([^/]+)\.json", bare)
+        if m:
+            slug = urllib.parse.unquote(m.group(1))
+            detail = team_api.team_detail(slug)
+            if detail is None:
+                return _not_found(bare), 404
+            return detail, 200
+
+        # 5. GET /teams/{slug}/tasks/kanban.json  (more specific — match first)
+        m = re.fullmatch(r"/teams/([^/]+)/tasks/kanban\.json", bare)
+        if m:
+            slug = urllib.parse.unquote(m.group(1))
+            view = team_api.team_kanban_view(slug)
+            if view is None:
+                return _not_found(bare), 404
+            return view, 200
+
+        # 3. GET /teams/{slug}/tasks.json
+        m = re.fullmatch(r"/teams/([^/]+)/tasks\.json", bare)
+        if m:
+            slug = urllib.parse.unquote(m.group(1))
+            grouped = team_api.team_tasks_grouped(slug)
+            if grouped is None:
+                return _not_found(bare), 404
+            return grouped, 200
+
+        # 4. GET /templates.json
+        if bare == "/templates.json":
+            return team_api.list_templates_summary(), 200
+
+        return _NOT_HANDLED, 200
 
     def do_POST(self):
         path = self.path
