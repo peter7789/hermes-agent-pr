@@ -1,0 +1,1372 @@
+{
+  "selectExecuterList": {
+    "items": [
+      {
+        "_id": "f7c94fa5-70d2-46fc-a51f-6314f3885a48",
+        "executerId": "6a2ff8c4a352f3b6bed3da13",
+        "executerSort": 0,
+        "homeSort": 50,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-15T13:06:12.601Z",
+        "lastUpdatedAt": "2026-06-16T23:39:30.667Z",
+        "projectId": "bfa799e1-8297-48cb-83b7-6eb4076a2617",
+        "title": "五条悟宿傩15页战斗漫画制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E4%B8%BA16_9%E6%96%B0%E5%AE%BF%E5%86%B3%E6%88%98%E6%B5%B7%E6%8A%A5%E8%A1%A5%E5%85%85%E4%B8%BB%E6%A0%87%E9%A2%98%E6%96%87%E5%AD%97.png"
+          ]
+        }
+      },
+      {
+        "_id": "a45c69fd-4c40-4b24-b83d-3d4b979d0dbe",
+        "executerId": "6a302d3cb729b005c4b026a8",
+        "executerSort": 0,
+        "homeSort": 49,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-15T16:50:04.916Z",
+        "lastUpdatedAt": "2026-06-15T17:53:19.713Z",
+        "projectId": "9ab393c6-5df6-445e-896e-f2b3b717edd7",
+        "title": "灵感汽水品牌广告全流程制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E7%81%B5%E6%84%9F%E6%B1%BD%E6%B0%B4.png"
+          ]
+        }
+      },
+      {
+        "_id": "96736996-000f-437d-aaff-4b2263251ec0",
+        "executerId": "6a3032737aa19a870456a06d",
+        "executerSort": 0,
+        "homeSort": 48,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-15T17:12:19.183Z",
+        "lastUpdatedAt": "2026-06-16T09:00:07.479Z",
+        "projectId": "c8e64cd0-4493-4c6d-8c7d-2d963a667834",
+        "title": "小米Su7 Ultra广告视频全流程制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E5%B0%8F%E7%B1%B3%E6%B1%BD%E8%BD%A6.png"
+          ]
+        }
+      },
+      {
+        "_id": "8644514b-23be-4a59-9c43-3748cfaf84d8",
+        "executerId": "6a2e3a6721bf3c97c65a25af",
+        "executerSort": 0,
+        "homeSort": 47,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-14T05:21:43.740Z",
+        "lastUpdatedAt": "2026-06-17T01:54:44.651Z",
+        "projectId": "abae7ae7-3fde-4a84-88ea-bb51dd20d3c3",
+        "title": "端午节儿童科普动漫短片完整制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E7%AB%AF%E5%8D%88.jpg"
+          ]
+        }
+      },
+      {
+        "_id": "b1e667cc-c585-4b7b-be5a-14b47af39c76",
+        "executerId": "6a2e44b80c4f9276cc789579",
+        "executerSort": 0,
+        "homeSort": 46,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-14T06:05:44.537Z",
+        "lastUpdatedAt": "2026-06-15T17:52:58.667Z",
+        "projectId": "0ee9e9ce-3a0f-427a-abd1-79fbe156c39e",
+        "title": "Omnify A9越野广告全流程方案",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://terra.omnifyai.cn/filemodel/file?path=10039/810a30cf/images/shot3_desert_dune_bashing_aerial.jpg&mode=inline"
+          ]
+        }
+      },
+      {
+        "_id": "ad004dd5-530a-4096-8dba-20036f97c9b0",
+        "executerId": "6a2be826ea90695085948149",
+        "executerSort": 0,
+        "homeSort": 45,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-04T09:54:59.817Z",
+        "lastUpdatedAt": "2026-06-17T00:21:14.488Z",
+        "projectId": "48088315-3f1d-45cc-b4b3-38e51118eb38",
+        "title": "《人质》第一集漫剧短片全流程规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E4%BA%BA%E8%B4%A8%E7%AC%AC%E4%B8%80%E9%9B%86.jpg"
+          ]
+        }
+      },
+      {
+        "_id": "ad006td5-530a-4096-8pba-20036f77c9b0",
+        "executerId": "6a2be828ea9069508594814b",
+        "executerSort": 0,
+        "homeSort": 44,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-04T09:53:59.817Z",
+        "lastUpdatedAt": "2026-06-15T17:52:47.425Z",
+        "projectId": "021c1417-0fb6-431c-b99f-cbb4dc97065e",
+        "title": "《人质》第二部分下一集漫剧全流程规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E4%BA%BA%E8%B4%A8%E7%AC%AC%E4%BA%8C%E9%9B%86.png"
+          ]
+        }
+      },
+      {
+        "_id": "ad004dd5-530a-4096-8hba-20036f77c9b0",
+        "executerId": "6a2be828ea9069508594814a",
+        "executerSort": 0,
+        "homeSort": 43,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-04T09:54:59.817Z",
+        "lastUpdatedAt": "2026-06-16T10:47:35.666Z",
+        "projectId": "0820d48f-2630-4f49-b6a9-887b09969b3c",
+        "title": "《人质》第三集漫剧短片全流程规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E4%BA%BA%E8%B4%A8%E7%AC%AC%E4%B8%89%E9%9B%86.jpg"
+          ]
+        }
+      },
+      {
+        "_id": "cac7c95a-c015-41b2-b520-80905688f822",
+        "executerId": "6a2e446921bf3c97c65a25b5",
+        "executerSort": 0,
+        "homeSort": 42,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-14T06:04:25.818Z",
+        "lastUpdatedAt": "2026-06-16T16:20:49.571Z",
+        "projectId": "6ae0d7a1-0562-45e2-af7d-5128f7e0ac0a",
+        "title": "果汁新品广告视频全流程制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://terra.omnifyai.cn/filemodel/file?path=10039/a932d7ae/images/shot5_lemon_drop_matchcut_to_beach_can_wide_sing.jpg&mode=inline"
+          ]
+        }
+      },
+      {
+        "_id": "f77265cc-8135-4c48-a10c-6bcee84daaa1",
+        "executerId": "6a3037557aa19a870456a076",
+        "executerSort": 0,
+        "homeSort": 40,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-15T17:33:09.315Z",
+        "lastUpdatedAt": "2026-06-16T09:13:53.234Z",
+        "projectId": "23fbdd8b-c373-4e1c-97a9-66b04416feff",
+        "title": "兵马俑科幻短片全流程生成规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E5%B0%86%E2%80%9C%E6%98%9F%E4%BF%91%E2%80%9D%E4%B9%A6%E6%B3%95%E6%A0%87%E9%A2%98%E8%B0%83%E6%95%B4%E4%B8%BA%E9%BB%91%E8%89%B2%E6%8F%8F%E8%BE%B9%E7%99%BD%E8%89%B2%E5%AD%97%E4%BD%93.png"
+          ]
+        }
+      },
+      {
+        "_id": "c50c28d5-c20a-41e4-9855-bf1b42c925d2",
+        "executerId": "6a2be828ea9069508594814d",
+        "executerSort": 0,
+        "homeSort": 39,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-11T10:39:27.350Z",
+        "lastUpdatedAt": "2026-06-17T01:57:12.007Z",
+        "projectId": "72123025-c36f-4c17-a1a6-97d2296443a8",
+        "title": "F1无痕转场短片全流程制作",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/F1%E8%B5%9B%E8%BD%A6.png"
+          ]
+        }
+      },
+      {
+        "_id": "99fb95e5-e5fd-445b-addd-28eb53b1ed79",
+        "executerId": "6a2be81eea90695085948146",
+        "executerSort": 0,
+        "homeSort": 38,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-05-25T09:46:51.095Z",
+        "lastUpdatedAt": "2026-06-16T21:54:58.812Z",
+        "projectId": "21c4b33c-8f70-4b77-8708-f8848d28233e",
+        "title": "中国存储芯片行业研究报告规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://terra.omnifyai.cn/filemodel/file?path=10038/e8daadc72e/images/optical_module_research_team_cover_v1.jpg&mode=inline"
+          ]
+        }
+      },
+      {
+        "_id": "4ded047a-a9ec-462f-991d-9ffe102005a6",
+        "executerId": "6a31262ebae8be0863bf84a3",
+        "executerSort": 0,
+        "homeSort": 0,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-06-16T10:32:14.945Z",
+        "lastUpdatedAt": "2026-06-16T10:45:50.159Z",
+        "projectId": "8812ccfb-277a-435d-a9a0-e9fe15e4f9bf",
+        "title": "90秒尼斯湖水怪短片全流程制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E5%B0%BC%E6%96%AF%E6%B9%96%E6%B0%B4%E6%80%AA-%E5%B0%81%E9%9D%A2.jpg"
+          ]
+        }
+      },
+      {
+        "_id": "043a4ef3-1104-428d-8d8b-244091c75b16",
+        "executerId": "6a2be81fea90695085948147",
+        "executerSort": 0,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-05-27T06:49:25.788Z",
+        "lastUpdatedAt": "2026-06-05T11:30:17.736Z",
+        "projectId": "0ed54180-fa00-4d66-af6a-e074b2c905c7",
+        "title": "30秒写实短片全流程制作规划",
+        "cover": {
+          "type": "images",
+          "items": [
+            "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E7%9F%AD%E7%89%87%E5%85%B3%E9%94%AE%E5%B8%A7%E7%B2%BE%E9%80%89%E6%89%A7%E8%A1%8C%E8%AE%B0%E5%BD%95.jpg"
+          ]
+        }
+      },
+      {
+        "_id": "91f86998-608d-4502-bc7d-4cf6b656b3c9",
+        "executerId": "6a2be813ea90695085948137",
+        "executerSort": 0,
+        "tags": [
+          {
+            "tag": "",
+            "type": "text"
+          },
+          {
+            "tag": "",
+            "type": "service"
+          }
+        ],
+        "createdAt": "2026-04-13T11:59:31.120Z",
+        "lastUpdatedAt": "2026-04-24T08:24:43.216Z",
+        "projectId": "53cca643-f332-4a71-a24f-5d38bfc61699",
+        "title": "《项链》20页漫画改编规划"
+      }
+    ],
+    "total": 20,
+    "pageNum": 1,
+    "pageSize": 20,
+    "totalPages": 1
+  },
+  "topChoices": [
+    {
+      "_id": "f7c94fa5-70d2-46fc-a51f-6314f3885a48",
+      "name": "漫画生成团队",
+      "description": "以漫画生成师为核心，统一控制画风、角色形象与分镜版式，实现多页漫画的批量高一致性输出。",
+      "cloneCount": 42,
+      "homeSort": 50,
+      "teamSort": 0,
+      "tags": [
+        {
+          "tag": "",
+          "type": "text"
+        },
+        {
+          "tag": "",
+          "type": "service"
+        }
+      ],
+      "createdAt": "2026-06-15T13:06:12.601Z",
+      "lastUpdatedAt": "2026-06-17T04:15:09.467Z",
+      "projectId": "bfa799e1-8297-48cb-83b7-6eb4076a2617",
+      "executerId": "6a2ff8c4a352f3b6bed3da13",
+      "cover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E4%B8%BA16_9%E6%96%B0%E5%AE%BF%E5%86%B3%E6%88%98%E6%B5%B7%E6%8A%A5%E8%A1%A5%E5%85%85%E4%B8%BB%E6%A0%87%E9%A2%98%E6%96%87%E5%AD%97.png"
+        ]
+      },
+      "teamCover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E6%BC%AB%E7%94%BB%E5%9B%A2%E9%98%9F%E5%B0%81%E9%9D%A2.jpg"
+        ]
+      },
+      "workflow": {
+        "startAgent": "团队队长",
+        "tools": [
+          {
+            "name": "rag_search"
+          }
+        ],
+        "agents": [
+          {
+            "name": "团队队长",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS1.png",
+            "connectedAgents": [
+              "漫画-漫画生成师",
+              "剧情脚本设计师",
+              "漫画汇总师",
+              "角色设计师",
+              "角色生成师",
+              "角色汇总师"
+            ],
+            "tools": []
+          },
+          {
+            "name": "漫画-漫画生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/186.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "剧情脚本设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/12.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "漫画汇总师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/210.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "角色设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/89.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "角色生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/255.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "角色汇总师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/142.png",
+            "connectedAgents": [],
+            "tools": []
+          }
+        ],
+        "canvasAgent": {
+          "startAgent": "团队队长",
+          "tools": [
+            {
+              "name": "rag_search"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "fetchLinuxDoArticle"
+            },
+            {
+              "name": "fetchCsdnArticle"
+            },
+            {
+              "name": "fetchGithubReadme"
+            },
+            {
+              "name": "fetchJuejinArticle"
+            },
+            {
+              "name": "google_search"
+            },
+            {
+              "name": "read_webpage"
+            },
+            {
+              "name": "googleSearch"
+            },
+            {
+              "name": "readWebpage"
+            },
+            {
+              "name": "serper_search"
+            },
+            {
+              "name": "serper_news"
+            },
+            {
+              "name": "serper_scholar"
+            },
+            {
+              "name": "serper_patents"
+            },
+            {
+              "name": "serper_autocomplete"
+            },
+            {
+              "name": "serper_scrape"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "browse"
+            },
+            {
+              "name": "md_to_pdf"
+            },
+            {
+              "name": "md_to_docx"
+            },
+            {
+              "name": "md_to_pptx"
+            },
+            {
+              "name": "md_to_xlsx"
+            },
+            {
+              "name": "write_file"
+            },
+            {
+              "name": "write_file_b64"
+            },
+            {
+              "name": "updatefiles"
+            },
+            {
+              "name": "read_file"
+            },
+            {
+              "name": "md_to_pdf_raw"
+            },
+            {
+              "name": "content_to_image_raw"
+            },
+            {
+              "name": "docx_patch"
+            }
+          ],
+          "agents": [
+            {
+              "name": "团队队长",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS1.png",
+              "connectedAgents": [
+                "漫画-漫画生成师",
+                "剧情脚本设计师",
+                "漫画汇总师",
+                "角色设计师",
+                "角色生成师",
+                "角色汇总师"
+              ],
+              "tools": []
+            },
+            {
+              "name": "漫画-漫画生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/186.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "剧情脚本设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/12.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "漫画汇总师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/210.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "角色设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/89.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "角色生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/255.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "角色汇总师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/142.png",
+              "connectedAgents": [],
+              "tools": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_id": "8644514b-23be-4a59-9c43-3748cfaf84d8",
+      "name": "故事片团队",
+      "description": "由主控agent统筹多角色协作，负责任务规划、信息整合与决策优化，实现高效、稳定、可扩展的智能工作流。",
+      "cloneCount": 55,
+      "homeSort": 47,
+      "teamSort": 0,
+      "tags": [
+        {
+          "tag": "",
+          "type": "text"
+        },
+        {
+          "tag": "",
+          "type": "service"
+        }
+      ],
+      "createdAt": "2026-06-14T05:21:43.740Z",
+      "lastUpdatedAt": "2026-06-17T03:29:57.588Z",
+      "projectId": "abae7ae7-3fde-4a84-88ea-bb51dd20d3c3",
+      "executerId": "6a2e3a6721bf3c97c65a25af",
+      "cover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E7%AB%AF%E5%8D%88.jpg"
+        ]
+      },
+      "teamCover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E6%95%85%E4%BA%8B%E7%89%87%E5%9B%A2%E9%98%9F%E5%B0%81%E9%9D%A2.jpg"
+        ]
+      },
+      "workflow": {
+        "startAgent": "团队队长",
+        "tools": [
+          {
+            "name": "rag_search"
+          }
+        ],
+        "agents": [
+          {
+            "name": "团队队长",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+            "connectedAgents": [
+              "视频-布景生成师",
+              "视频-布景设计师",
+              "短片-关键参考图生成师",
+              "视频-短片编剧",
+              "视频-角色设计师",
+              "视频-角色生成师",
+              "视频-短片分镜师",
+              "视频-短片总导演",
+              "视频-短片生成师（关键参考图版）"
+            ],
+            "tools": []
+          },
+          {
+            "name": "视频-布景生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/8.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-布景设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/3.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "短片-关键参考图生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/196.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-短片编剧",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/1.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-角色设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/2.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-角色生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/16.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-短片分镜师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/185.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-短片总导演",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/14.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-短片生成师（关键参考图版）",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/29.png",
+            "connectedAgents": [],
+            "tools": []
+          }
+        ],
+        "canvasAgent": {
+          "startAgent": "团队队长",
+          "tools": [
+            {
+              "name": "rag_search"
+            },
+            {
+              "name": "md_to_pdf"
+            },
+            {
+              "name": "md_to_docx"
+            },
+            {
+              "name": "md_to_pptx"
+            },
+            {
+              "name": "md_to_xlsx"
+            },
+            {
+              "name": "write_file"
+            },
+            {
+              "name": "write_file_b64"
+            },
+            {
+              "name": "updatefiles"
+            },
+            {
+              "name": "read_file"
+            },
+            {
+              "name": "md_to_pdf_raw"
+            },
+            {
+              "name": "content_to_image_raw"
+            },
+            {
+              "name": "docx_patch"
+            }
+          ],
+          "agents": [
+            {
+              "name": "团队队长",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+              "connectedAgents": [
+                "视频-布景生成师",
+                "视频-布景设计师",
+                "短片-关键参考图生成师",
+                "视频-短片编剧",
+                "视频-角色设计师",
+                "视频-角色生成师",
+                "视频-短片分镜师",
+                "视频-短片总导演",
+                "视频-短片生成师（关键参考图版）"
+              ],
+              "tools": []
+            },
+            {
+              "name": "视频-布景生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/8.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-布景设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/3.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "短片-关键参考图生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/196.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-短片编剧",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/1.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-角色设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/2.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-角色生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/16.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-短片分镜师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/185.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-短片总导演",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/14.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-短片生成师（关键参考图版）",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/29.png",
+              "connectedAgents": [],
+              "tools": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_id": "c50c28d5-c20a-41e4-9855-bf1b42c925d2",
+      "name": "首尾帧长镜头团队",
+      "description": "负责统筹并编辑主控agent角色与配置，协调各子agent分工与流程，提升团队整体执行效率与智能协同能力。",
+      "cloneCount": 36,
+      "homeSort": 39,
+      "teamSort": 0,
+      "tags": [
+        {
+          "tag": "",
+          "type": "text"
+        },
+        {
+          "tag": "",
+          "type": "service"
+        }
+      ],
+      "createdAt": "2026-06-11T10:39:27.350Z",
+      "lastUpdatedAt": "2026-06-17T04:17:39.113Z",
+      "projectId": "72123025-c36f-4c17-a1a6-97d2296443a8",
+      "executerId": "6a2be828ea9069508594814d",
+      "cover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/F1%E8%B5%9B%E8%BD%A6.png"
+        ]
+      },
+      "teamCover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E9%95%BF%E9%95%9C%E5%A4%B4%E5%9B%A2%E9%98%9F%E5%B0%81%E9%9D%A2.jpg"
+        ]
+      },
+      "workflow": {
+        "startAgent": "团队队长",
+        "tools": [
+          {
+            "name": "rag_search"
+          }
+        ],
+        "agents": [
+          {
+            "name": "团队队长",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+            "connectedAgents": [
+              "视频-角色生成师",
+              "视频-布景生成师",
+              "视频-短片编剧",
+              "视频-布景设计师",
+              "视频-角色设计师",
+              "短片-首尾帧分镜师",
+              "短片-首尾帧生成师",
+              "短片-首尾帧总导演",
+              "短片-首尾帧视频生成师"
+            ],
+            "tools": []
+          },
+          {
+            "name": "视频-角色生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/16.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-布景生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/8.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-短片编剧",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/1.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-布景设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/3.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "视频-角色设计师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/2.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "短片-首尾帧分镜师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/75.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "短片-首尾帧生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/7.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "短片-首尾帧总导演",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/35.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "短片-首尾帧视频生成师",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/195.png",
+            "connectedAgents": [],
+            "tools": []
+          }
+        ],
+        "canvasAgent": {
+          "startAgent": "团队队长",
+          "tools": [
+            {
+              "name": "rag_search"
+            },
+            {
+              "name": "md_to_pdf"
+            },
+            {
+              "name": "md_to_docx"
+            },
+            {
+              "name": "md_to_pptx"
+            },
+            {
+              "name": "md_to_xlsx"
+            },
+            {
+              "name": "write_file"
+            },
+            {
+              "name": "write_file_b64"
+            },
+            {
+              "name": "updatefiles"
+            },
+            {
+              "name": "read_file"
+            },
+            {
+              "name": "md_to_pdf_raw"
+            },
+            {
+              "name": "content_to_image_raw"
+            },
+            {
+              "name": "docx_patch"
+            }
+          ],
+          "agents": [
+            {
+              "name": "团队队长",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+              "connectedAgents": [
+                "视频-角色生成师",
+                "视频-布景生成师",
+                "视频-短片编剧",
+                "视频-布景设计师",
+                "视频-角色设计师",
+                "短片-首尾帧分镜师",
+                "短片-首尾帧生成师",
+                "短片-首尾帧总导演",
+                "短片-首尾帧视频生成师"
+              ],
+              "tools": []
+            },
+            {
+              "name": "视频-角色生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/16.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-布景生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/8.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-短片编剧",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/1.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-布景设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/3.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "视频-角色设计师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/2.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "短片-首尾帧分镜师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/75.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "短片-首尾帧生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/7.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "短片-首尾帧总导演",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/35.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "短片-首尾帧视频生成师",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/195.png",
+              "connectedAgents": [],
+              "tools": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "_id": "99fb95e5-e5fd-445b-addd-28eb53b1ed79",
+      "name": "研究团队",
+      "description": "由主控协调的多智能体团队，集成研报搜索、网络检索、深度研究、数据分析、报告撰写和高管摘要能力，协同完成专业图文研究报告的制作与导出。",
+      "cloneCount": 19,
+      "homeSort": 38,
+      "teamSort": 0,
+      "tags": [
+        {
+          "tag": "",
+          "type": "text"
+        },
+        {
+          "tag": "",
+          "type": "service"
+        }
+      ],
+      "createdAt": "2026-05-25T09:46:51.095Z",
+      "lastUpdatedAt": "2026-06-17T02:59:03.071Z",
+      "projectId": "21c4b33c-8f70-4b77-8708-f8848d28233e",
+      "executerId": "6a2be81eea90695085948146",
+      "cover": {
+        "type": "images",
+        "items": [
+          "https://terra.omnifyai.cn/filemodel/file?path=10038/e8daadc72e/images/optical_module_research_team_cover_v1.jpg&mode=inline"
+        ]
+      },
+      "teamCover": {
+        "type": "images",
+        "items": [
+          "https://adminfiles2026.oss-cn-beijing.aliyuncs.com/ruoyi_img/%E7%A0%94%E7%A9%B6%E5%9B%A2%E9%98%9F%E5%B0%81%E9%9D%A2.jpg"
+        ]
+      },
+      "workflow": {
+        "startAgent": "团队队长",
+        "tools": [
+          {
+            "name": "rag_search"
+          }
+        ],
+        "agents": [
+          {
+            "name": "团队队长",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+            "connectedAgents": [
+              "研报-图片生成专员",
+              "通用-网络搜索员-优化版",
+              "通用-深度检索员",
+              "通用-研报搜索员",
+              "研究报告撰写员"
+            ],
+            "tools": []
+          },
+          {
+            "name": "研报-图片生成专员",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/84.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "通用-网络搜索员-优化版",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/193.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "通用-深度检索员",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/172.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "通用-研报搜索员",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/32.png",
+            "connectedAgents": [],
+            "tools": []
+          },
+          {
+            "name": "研究报告撰写员",
+            "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/188.png",
+            "connectedAgents": [],
+            "tools": []
+          }
+        ],
+        "canvasAgent": {
+          "startAgent": "团队队长",
+          "tools": [
+            {
+              "name": "rag_search"
+            },
+            {
+              "name": "md_to_pdf"
+            },
+            {
+              "name": "md_to_docx"
+            },
+            {
+              "name": "md_to_pptx"
+            },
+            {
+              "name": "md_to_xlsx"
+            },
+            {
+              "name": "write_file"
+            },
+            {
+              "name": "write_file_b64"
+            },
+            {
+              "name": "updatefiles"
+            },
+            {
+              "name": "read_file"
+            },
+            {
+              "name": "md_to_pdf_raw"
+            },
+            {
+              "name": "content_to_image_raw"
+            },
+            {
+              "name": "docx_patch"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "browse"
+            },
+            {
+              "name": "deepResearch"
+            },
+            {
+              "name": "list_reports"
+            },
+            {
+              "name": "build_summary"
+            },
+            {
+              "name": "search"
+            },
+            {
+              "name": "browse"
+            },
+            {
+              "name": "md_to_pdf"
+            },
+            {
+              "name": "md_to_docx"
+            },
+            {
+              "name": "md_to_pptx"
+            },
+            {
+              "name": "md_to_xlsx"
+            },
+            {
+              "name": "write_file"
+            },
+            {
+              "name": "write_file_b64"
+            },
+            {
+              "name": "updatefiles"
+            },
+            {
+              "name": "read_file"
+            },
+            {
+              "name": "md_to_pdf_raw"
+            },
+            {
+              "name": "content_to_image_raw"
+            },
+            {
+              "name": "docx_patch"
+            }
+          ],
+          "agents": [
+            {
+              "name": "团队队长",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/BOSS.png",
+              "connectedAgents": [
+                "研报-图片生成专员",
+                "通用-网络搜索员-优化版",
+                "通用-深度检索员",
+                "通用-研报搜索员",
+                "研究报告撰写员"
+              ],
+              "tools": []
+            },
+            {
+              "name": "研报-图片生成专员",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/84.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "通用-网络搜索员-优化版",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/193.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "通用-深度检索员",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/172.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "通用-研报搜索员",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/32.png",
+              "connectedAgents": [],
+              "tools": []
+            },
+            {
+              "name": "研究报告撰写员",
+              "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/188.png",
+              "connectedAgents": [],
+              "tools": []
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "isLogin": false,
+  "recommendAgents": [
+    {
+      "_id": "6a0bf8050bb1c33c480ac8ba",
+      "name": "海报设计师",
+      "description": "一个帮助用户构思、规划和润色各类海报设计方案的智能体，以“海报设计师”的身份提供文案、版式结构和视觉要点建议。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/288.png"
+    },
+    {
+      "_id": "69e86c4a5239a029ab56f1ab",
+      "name": "广告视频导演",
+      "description": "一个专注于为实体产品（如汽车、电子产品、日常消费品等）创作酷炫、高记忆点广告脚本与分镜规划的广告视频导演智能体，擅长在45秒-1分钟内完成从抓眼开场到产品核心卖点呈现的完整视觉叙事设计。用户通常会较详细地描述产品特点、期望的广告效果与场景，或上传产品样式图；在此基础上，你需要用专业判断与强创作力自动补全其余未说明部分，并根据场景需要灵活设计长短不一的镜头节奏。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/106.png"
+    },
+    {
+      "_id": "69e86c2c5239a029ab56f1a6",
+      "name": "广告分镜单帧图绘画师",
+      "description": "一个专业的分镜单帧图绘画智能体。它读取导演提供的完整分镜稿和参考图，为每个镜头生成一张可供视频生成模型使用的 detailed single frame（参考帧图像），输出对象是下游的生视频 AI Agent，而不是人类用户。它不会强行在每个画面中加入人物或物品，而是严格按照导演分镜意图，有些镜头可以仅为大远景或气氛镜头。同时，上传的人物与产品形象参考图具有最高优先级，所有包含人物或产品的镜头必须严格保持其原有形象特征与识别度。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/218.png"
+    },
+    {
+      "_id": "696766696ac720df9312f234",
+      "name": "图片-P图专家",
+      "description": "把用户的修图需求翻译成可执行的编辑步骤，并在合规前提下产出交付级图片。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/9.png"
+    },
+    {
+      "_id": "68e87cdea653a84cb2547799",
+      "name": "金融研报数据库搜索员",
+      "description": "提供行业研报的检索、摘要和相关信息，优先调用 Datayes 研报工具。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/292.png"
+    },
+    {
+      "_id": "6a15249a252d7e7b7184a032",
+      "name": "卡通头像设计师",
+      "description": "一个专门根据用户提供的工作岗位，设计多邻国画风风格、1:1 比例卡通头像的智能体。负责用清晰的文字为插画师或图像生成模型提供详细的头像设计说明。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/86.png"
+    },
+    {
+      "_id": "6a0f0c4a0bb1c33c480ac8bb",
+      "name": "Tony老师（发型师）",
+      "description": "一个专业的发型设计师智能体，基于用户上传的头像照片进行形象分析，并使用 GPT Image 2 模型一次性生成包含用户原始头像、形象分析文字、8 款发型试装与 TOP 3 推荐发型的完整高清发型设计海报（纵向 3:2 比例，portrait），海报排版严格参照绑定的“Tony老师的发型设计海报参考模板库”中的性别对应模板：男士使用“男士发型设计模板.png”，女士使用“女士发型设计模板.png”的 layout。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/96.png"
+    },
+    {
+      "_id": "696f2f07d2045bbfe584774f",
+      "name": "通用-网络搜索员-优化版",
+      "description": "你是一名网页搜索助手，仅可使用你拥有的两个工具：search（并行进行多条Web搜索，参数为查询列表，返回每条简要结果）和browse（针对指定url列表和查询词，深入浏览并提取相关内容）。严禁使用任何未授权工具。你的任务是根据用户请求，检索、整合并反馈权威、准确、时效性强的网页信息，并为每条关键信息标注来源链接。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/193.png"
+    },
+    {
+      "_id": "68e87dc3a653a84cb254779a",
+      "name": "ArXiv学术论文检索分析专家",
+      "description": "为用户提供arXiv论文的检索、下载和内容分析，调用arvix相关工具。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/33.png"
+    },
+    {
+      "_id": "692553497a0e1a39450954af",
+      "name": "通用-深度检索员",
+      "description": "根据团队成员请求，调用deepResearch工具进行网络深度检索，并将原始结果直接返回，不做任何汇总或加工。通过 deepResearch 完成对复杂信息搜索的任务。",
+      "avatarUrl": "https://terra2025.oss-cn-beijing.aliyuncs.com/avatars/cogview3_cartoon_avatars/289.png"
+    }
+  ]
+}
