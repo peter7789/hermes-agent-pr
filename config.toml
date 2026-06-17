@@ -27,18 +27,16 @@ password = "mypass7789"
 default_db = "postgres"
 
 # Catalog of databases present on this server, captured via `psql \l`.
-# `mydb` is owned by `myuser` (not `root`) — root has limited privileges on it;
-# check GRANTs before reading or writing there.
+# 2026-06-17: cleaned up the unused clones (`atheos`, `geo_platform`,
+# `lobechat`, `mindgraph`, `neuroclaw_db` dropped — were scratch/test
+# databases). Only `mydb` (the working DB) and `postgres` (system catalog)
+# remain alongside the `template0` / `template1` system templates (which
+# are never listed here since `datistemplate=false` excludes them).
 #
-# Other 6 (`atheos`, `geo_platform`, `lobechat`, `mindgraph`, `neuroclaw_db`,
-# `postgres`) are owned by `root` and fully accessible.
+# `mydb` is owned by `myuser` (not `root`) — root has limited privileges
+# on it; check GRANTs before reading or writing there.
 available_databases = [
-    "atheos",
-    "geo_platform",
-    "lobechat",
-    "mindgraph",
     "mydb",
-    "neuroclaw_db",
     "postgres",
 ]
 
