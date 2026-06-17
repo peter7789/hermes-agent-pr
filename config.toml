@@ -1,0 +1,67 @@
+# Hermes Dashboard — runtime configuration
+#
+# Format: TOML (stdlib `tomllib` reads it on Python ≥ 3.11; the project already
+# targets ≥ 3.10 so older interpreters need `tomli` to read this — pin in
+# `[project.dependencies]` if you start consuming this file from code).
+#
+# Current state (2026-06-17): this file is documentation / future-use. No code
+# in `dashboard_server.py` reads it yet — that hardcoded-path extraction is a
+# future task. Wire it in by either:
+#
+#   import tomllib
+#   with open("config.toml", "rb") as f:
+#       cfg = tomllib.load(f)
+#   db = cfg["database"]
+#
+# or use `tomli` on Python < 3.11.
+
+[database]
+# Connection parameters for the local PostgreSQL server.
+host = "127.0.0.1"
+port = 5432
+user = "root"
+password = "mypass7789"
+
+# Database to connect to for session bootstrap (DDL, introspection, etc.).
+# Other databases in `available_databases` can be selected per-feature.
+default_db = "postgres"
+
+# Catalog of databases present on this server, captured via `psql \l`.
+# `mydb` is owned by `myuser` (not `root`) — root has limited privileges on it;
+# check GRANTs before reading or writing there.
+#
+# Other 6 (`atheos`, `geo_platform`, `lobechat`, `mindgraph`, `neuroclaw_db`,
+# `postgres`) are owned by `root` and fully accessible.
+available_databases = [
+    "atheos",
+    "geo_platform",
+    "lobechat",
+    "mindgraph",
+    "mydb",
+    "neuroclaw_db",
+    "postgres",
+]
+
+# -----------------------------------------------------------------------------
+# Future sections (placeholders — uncomment and fill when wired into code):
+# -----------------------------------------------------------------------------
+#
+# [server]
+# port = 9120
+# host = "127.0.0.1"
+#
+# [profiles]
+# # Currently hardcoded in dashboard_server.py PROFILES dict (13 entries).
+# # Will move here once the extraction is consolidated.
+# list = [
+#     "work", "assistant", "playground", "pm", "writer",
+#     "ba", "dataclean", "model", "visual", "report",
+#     "monitor", "ops", "sre",
+# ]
+#
+# [quotas]
+# # Per-profile session/disk caps. Currently QUOTAS dict in dashboard_server.py.
+# work       = { sessions = 200, disk_mb = 5000 }
+# assistant  = { sessions = 100, disk_mb = 1000 }
+# playground = { sessions = 50,  disk_mb = 500 }
+# # ... etc.

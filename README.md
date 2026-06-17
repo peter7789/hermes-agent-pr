@@ -32,7 +32,26 @@ src/hermes_dashboard/
     chat-fixed.html
 tests/
   test_smoke.py
+config.toml              # runtime config (DB connection, profiles, etc.) — see below
 ```
+
+## Configuration
+
+`config.toml` at the project root holds runtime configuration (database connection, available databases, future profile / quota overrides). Read it from Python via stdlib `tomllib`:
+
+```python
+import tomllib
+with open("config.toml", "rb") as f:
+    cfg = tomllib.load(f)
+host = cfg["database"]["host"]
+db_list = cfg["database"]["available_databases"]
+```
+
+Current sections:
+
+- **`[database]`** — PostgreSQL connection (`host`, `port`, `user`, `password`, `default_db`) and a catalog of `available_databases` captured via `psql \l`. As of 2026-06-17 the local server has 9 databases; `mydb` is owned by `myuser` rather than `root` (limited root privileges there).
+
+Placeholders for `[server]`, `[profiles]`, `[quotas]` are included at the bottom of the file for when `dashboard_server.py` stops hardcoding those values.
 
 ## Origins
 
@@ -42,3 +61,4 @@ Extracted 2026-06-17 from `D:/hermes-stack/data/scripts/dashboard-server.py`. Se
 
 - Upstream gateway: `http://127.0.0.1:9119/`
 - Profile data source: `D:/hermes-stack/data/profiles/<name>/`
+- PostgreSQL server: `D:/hermes-stack/pgsql/` (see `config.toml` for credentials)
