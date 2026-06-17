@@ -32,7 +32,10 @@ src/hermes_dashboard/
     chat-fixed.html
 tests/
   test_smoke.py
+scripts/
+  parse_config.py        # stdlib tomllib-based config debug tool
 config.toml              # runtime config (DB connection, profiles, etc.) — see below
+CLAUDE.md                # encoding behavior guidelines + project-specific notes for AI tooling
 ```
 
 ## Configuration
@@ -47,11 +50,43 @@ host = cfg["database"]["host"]
 db_list = cfg["database"]["available_databases"]
 ```
 
+A ready-made debug tool lives at `scripts/parse_config.py` — it loads the file and prints the parsed structure. Run it from the project root:
+
+```bash
+python scripts/parse_config.py
+```
+
 Current sections:
 
-- **`[database]`** — PostgreSQL connection (`host`, `port`, `user`, `password`, `default_db`) and a catalog of `available_databases` captured via `psql \l`. As of 2026-06-17 the local server has 9 databases; `mydb` is owned by `myuser` rather than `root` (limited root privileges there).
+- **`[database]`** — PostgreSQL connection (`host`, `port`, `user`, `password`, `default_db`) and a catalog of `available_databases`. As of 2026-06-17 only `mydb` (working DB, owner `myuser`) and `postgres` (system catalog) remain after the cleanup of scratch clones (`atheos`, `geo_platform`, `lobechat`, `mindgraph`, `neuroclaw_db` dropped).
 
 Placeholders for `[server]`, `[profiles]`, `[quotas]` are included at the bottom of the file for when `dashboard_server.py` stops hardcoding those values.
+
+Note: `dashboard_server.py` does **not** read `config.toml` yet — wiring it in is a follow-up task. Until then the hardcoded values in `dashboard_server.py` are the source of truth.
+
+## Development
+
+Quick reference for working on this codebase:
+
+```bash
+cd "D:/hermes-stack/repo/hermes-dashboard"
+
+# Run the 9120 server (foreground)
+PYTHONPATH=src python -m hermes_dashboard
+
+# Run the smoke test (stdlib unittest, no pytest required)
+PYTHONPATH=src python -m unittest tests.test_smoke -v
+
+# Inspect the runtime config (debug tool)
+python scripts/parse_config.py
+
+# Validate config.toml parses cleanly without writing any code
+python scripts/parse_config.py && echo "config OK"
+```
+
+The `scripts/` directory is intentionally stdlib-only — keep new scripts dependency-free to match the project ethos.
+
+`CLAUDE.md` at the project root has detailed behavior guidelines + project-specific notes (PID / port / constraint reminders, debugging entry points, related memory index) for AI-assisted development sessions.
 
 ## Origins
 
