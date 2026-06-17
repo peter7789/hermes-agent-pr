@@ -53,7 +53,7 @@ from pathlib import Path
 _REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_REPO / "src"))
 
-from hermes_dashboard import dashboard_server, team_api, teams as teams_mod  # noqa: E402
+from hermes_dashboard import dashboard_server, team_api  # noqa: E402
 from hermes_dashboard.teams import (  # noqa: E402
     VALID_TEAM_STATUSES,
     VALID_TEMPLATE_CATEGORIES,
@@ -62,7 +62,6 @@ from hermes_dashboard.teams import (  # noqa: E402
     TeamTemplate,
     WorkflowStep,
 )
-
 
 # ---------------------------------------------------------------------------
 # Path resolution
@@ -198,8 +197,8 @@ class _LiveServer:
         time.sleep(0.05)
 
     def get(self, path: str) -> tuple[int, dict[str, str], bytes]:
-        import urllib.request
         import urllib.error
+        import urllib.request
         url = f"http://127.0.0.1:{self.port}{path}"
         try:
             with urllib.request.urlopen(url, timeout=10) as r:
