@@ -1,362 +1,294 @@
 {
-  "$schema": "Phase 1 Kanban Issues · hermes-dashboard 团队管理系统",
+  "$schema": "Phase 1 Kanban Issues · HTMS 团队管理系统 (修正版，2026-06-17)",
   "metadata": {
     "phase": "Phase 1 — 团队视角 + 任务看板",
-    "duration_days": 10,
+    "duration_days": 11,
     "design_doc": "docs/design/DESIGN.md",
     "wireframes": "docs/design/wireframes/README.md",
+    "audit_report": "docs/AUDIT-REPORT.md",
+    "kickoff_correction": "docs/KICKOFF-CORRECTION.md",
     "created_at": "2026-06-17",
+    "created_by": "pm",
     "board": "default",
     "tenant_prefix": "phase1-",
     "convention": "All tasks use --tenant phase1-<issue-id> for isolation",
-    "execution_hint": "每条 issue 都用 `hermes kanban create` 投递到对应 profile，kanban 调度器自动派发"
+    "corrections_vs_v0": [
+      "路径修正：hermes_cli/* → src/hermes_dashboard/* (项目已是 Python 包)",
+      "路径修正：web_server.py → dashboard_server.py (实际文件)",
+      "后端假设修正：FastAPI → stdlib http.server (当前实装)",
+      "新增 phase1-00：Git 基线 (已完成，commit 4ebd8f6)",
+      "新增 phase1-tl-01：tl 架构评审",
+      "work/dev-2 任务重分配按 WORKFLOW-IMPROVEMENTS.md"
+    ]
   },
+
   "issues": [
+
+    {
+      "id": "phase1-00",
+      "type": "chore",
+      "title": "[Chore] Git 基线 commit",
+      "body": "## 背景\nPRD/DESIGN/AUDIT/wireframes/issues 全套文档已就绪，需锁定基线防丢失。\n\n## 任务\n- git add -A\n- git commit -m 'docs: kickoff baseline ...'\n- 推送到 main\n\n## 验收\n- [x] 11 文件 commit 成功\n- [x] git log 显示 commit hash\n\n## 状态：✅ Done (commit 4ebd8f6，2026-06-17 16:46)",
+      "assignee": "work",
+      "priority": 0,
+      "skills": ["git"],
+      "labels": ["chore", "phase1", "baseline"],
+      "depends_on": [],
+      "estimated_hours": 0.5,
+      "acceptance": ["Git commit hash 记录", "无未追踪文件残留"],
+      "status": "DONE"
+    },
+
     {
       "id": "phase1-01",
       "type": "epic",
       "title": "[Epic] Phase 1: 团队视角 + 任务看板",
-      "body": "## 目标\n在现有 9120 dashboard 基础上叠加 Team 维度，复用 Kanban 9 态任务机。\n\n## 验收标准\n- [ ] 9120 主页新增 Team Tab，与 Profile Tab 并列（向后兼容）\n- [ ] Team 卡片显示：成员数、运行中 profile 数、任务状态分布、最后活跃\n- [ ] `/teams.json` 端点返回至少 1 个示例 team（基于现有 13 profile）\n- [ ] Task 看板页按 9 态分组展示任务\n- [ ] 现有 9120 主页 100% 向后兼容\n\n## 依赖\n- sub-issues: phase1-02 ~ phase1-10\n\n## 子任务分发\n- work profile: 02 (后端模型), 04 (API), 06 (前端集成)\n- test profile: 09 (端到端)\n- writer profile: 10 (文档)",
+      "body": "## 目标\n在现有 9120 dashboard (`src/hermes_dashboard/dashboard_server.py`) 基础上叠加 Team 维度。\n\n## 验收标准\n- [ ] 9120 主页新增 Team Tab，与 Profile Tab 并列（向后兼容）\n- [ ] Team 卡片显示：成员数、运行中 profile 数、任务状态分布、最后活跃\n- [ ] `/teams.json` 端点返回 ≥ 1 个示例 team（基于现有 15 profile）\n- [ ] Task 看板页按 9 态分组展示任务\n- [ ] 现有 9120 主页 100% 向后兼容\n\n## 子任务\nphase1-00 ~ phase1-10, phase1-11, phase1-tl-01（共 13 个）",
       "assignee": "pm",
       "priority": 0,
-      "skills": [
-        "writing-plans",
-        "agent-team"
-      ],
-      "labels": [
-        "epic",
-        "phase1"
-      ],
+      "skills": ["writing-plans", "agent-team"],
+      "labels": ["epic", "phase1"],
       "depends_on": [],
       "estimated_hours": 2,
-      "acceptance": [
-        "Epic 拆分完成",
-        "所有子 issue 派发到对应 profile"
-      ]
+      "acceptance": ["Epic 拆分完成", "13 个子 issue 派发到对应 profile"]
     },
+
     {
       "id": "phase1-02",
       "type": "task",
-      "title": "[Backend] 新建 hermes_cli/teams.py 数据模型",
-      "body": "## 背景\n需要 Team 维度的数据模型，与现有 ProfileInfo 解耦。\n\n## 任务\n1. 新建文件 `hermes_cli/teams.py`（参考 `profiles.py:507 ProfileInfo`）\n2. 定义 dataclass：\n   - `TeamMember` (profile, role, order, is_lead)\n   - `WorkflowStep` (key, profile, inputs_from, outputs_to)\n   - `Team` (id, slug, name, description, members, workflow, assets, tools, status, ...)\n   - `TeamTemplate` (id, name, description, category, member_template, workflow_template, clone_count, builtin)\n3. 实现函数：\n   - `load_team(slug)` → Team\n   - `list_teams()` → List[Team]\n   - `save_team(team)` → None\n   - `clone_from_template(template_id, slug, owner)` → Team\n   - `list_templates()` → List[TeamTemplate]\n4. 路径：`~/.hermes/teams/{slug}.yaml` 和 `~/.hermes/teams/_templates/{id}.yaml`\n\n## 验收\n- [ ] `python -c \"from hermes_cli.teams import load_team, list_teams; print(list_teams())\"` 不报错\n- [ ] `load_team('nonexistent')` 返回 None 不抛异常\n- [ ] dataclass 字段类型与 DESIGN.md §3.2 一致\n\n## 参考\n- `hermes_cli/profiles.py:507` ProfileInfo 实现\n- `hermes_cli/profiles.py:1034` delete_profile 函数式\n- 现有 `_templates/SOUL.md.template` 文件位置",
+      "title": "[Backend] Team 数据模型 (src/hermes_dashboard/teams.py)",
+      "body": "## 背景\n需要 Team 维度的数据模型，与现有 ProfileInfo 解耦。\n\n## 任务\n1. 新建文件 `src/hermes_dashboard/teams.py`\n2. 定义 dataclass：\n   - `TeamMember` (profile, role, order, is_lead)\n   - `WorkflowStep` (key, profile, inputs_from, outputs_to)\n   - `Team` (id, slug, name, description, members, workflow, assets, tools, status, ...)\n   - `TeamTemplate` (id, name, description, category, member_template, workflow_template, clone_count, builtin)\n3. 实现函数：\n   - `load_team(slug)` → Team | None\n   - `list_teams()` → List[Team]\n   - `save_team(team)` → None\n   - `clone_from_template(template_id, slug, owner)` → Team\n   - `list_templates()` → List[TeamTemplate]\n4. 路径：`D:/hermes-stack/data/teams/{slug}.yaml` 和 `D:/hermes-stack/data/teams/_templates/{id}.yaml`\n\n## 验收\n- [ ] `python -c \"from hermes_dashboard.teams import load_team; print(load_team('nonexistent'))\"` 返回 None 不报错\n- [ ] 单测覆盖 load/save/list/clone\n- [ ] 与现有 ruff/mypy 兼容（`ruff check src/hermes_dashboard/teams.py` 通过）\n\n## 参考\n- `src/hermes_dashboard/dashboard_server.py:507` 类似 dataclass 风格\n- 现有 `D:/hermes-stack/data/profiles/_templates/default-developer/SOUL.md.template` YAML 写法",
       "assignee": "work",
       "priority": 1,
-      "skills": [
-        "software-development",
-        "simplify-code"
-      ],
-      "labels": [
-        "backend",
-        "phase1",
-        "model"
-      ],
-      "depends_on": [],
+      "skills": ["python", "dataclasses", "yaml"],
+      "labels": ["backend", "phase1", "model"],
+      "depends_on": ["phase1-00"],
       "estimated_hours": 4,
       "acceptance": [
-        "新建 hermes_cli/teams.py",
-        "定义 Team/TeamMember/WorkflowStep/TeamTemplate dataclass",
-        "实现 load/save/list/clone 5 个核心函数",
-        "单测覆盖 load_team 正常 + 异常路径"
+        "新建 src/hermes_dashboard/teams.py",
+        "4 dataclass 字段类型与 PRD §3.2 一致",
+        "5 核心函数 + 单测覆盖",
+        "ruff + mypy 通过"
       ]
     },
+
+    {
+      "id": "phase1-11",
+      "type": "task",
+      "title": "[Backend] PostgreSQL DDL (migrations/001_init.sql)",
+      "body": "## 背景\nPRD §5.1 ER 图要求 11 个实体。当前 config.toml 已配 PG 连接但无 DDL。\n\n## 任务\n1. 在 `migrations/001_init.sql` 写 11 实体 DDL：\n   - users, teams, team_members, team_templates\n   - workflows, workflow_steps\n   - tasks, runs, comments, attachments\n   - assets, asset_bindings\n2. 用 `IF NOT EXISTS` 确保幂等\n3. 加索引（tenant / status / created_at）\n4. 验证：\n   ```bash\n   PGPASSWORD=mypass7789 psql -h 127.0.0.1 -U root -d htms -f migrations/001_init.sql\n   ```\n\n## pyproject.toml 依赖更新\n加 `psycopg[binary]>=3.1` 到 `[project.dependencies]`\n\n## 验收\n- [ ] 11 张表创建成功\n- [ ] 索引齐全（每张表至少 2 个索引）\n- [ ] 脚本可重复执行（CREATE IF NOT EXISTS）\n- [ ] 当前 htms database 不存在 → 创建 `htms` 库",
+      "assignee": "work",
+      "priority": 1,
+      "skills": ["postgresql", "sql", "migrations"],
+      "labels": ["backend", "phase1", "database"],
+      "depends_on": ["phase1-00"],
+      "estimated_hours": 4,
+      "acceptance": [
+        "migrations/001_init.sql 创建 11 表",
+        "psycopg 依赖加入 pyproject.toml",
+        "CREATE DATABASE htms 步骤记录",
+        "幂等可重复执行"
+      ]
+    },
+
     {
       "id": "phase1-03",
       "type": "task",
-      "title": "[Backend] 迁移 _templates/ 到 teams/_templates/ 并新建 3 个 TeamTemplate YAML",
-      "body": "## 背景\n现有 `D:/hermes-stack/data/profiles/_templates/` 下 5 个 SOUL 模板，需要升级为 TeamTemplate。\n\n## 任务\n1. **新建** `D:/hermes-stack/data/teams/_templates/` 目录\n2. 编写 3 个 TeamTemplate YAML：\n   - `t-data-analytics.yaml`：BA → dataclean → model → visual → report（5 profiles）\n   - `t-software-dev.yaml`：pm → work → test → writer（4 profiles）\n   - `t-content-create.yaml`：writer + 1 个 helper（2 profiles）\n3. YAML 字段参考 `DESIGN.md §3.2 TeamTemplate`\n4. 暂**不删**旧的 `profiles/_templates/`，保留兼容\n\n## YAML 模板（参考）\n```yaml\ntemplate:\n  id: t-data-analytics\n  name: 数据分析 5 角色链\n  description: BA → 数据清洗 → 建模 → 可视化 → 报告\n  category: data\n  icon: 📊\n  member_template:\n    - role: 业务分析师\n      profile_template: default-data-ba\n      is_lead: true\n    - role: 数据清洗\n      profile_template: default-data-ba\n  workflow_template:\n    start: 业务分析师\n    steps:\n      - key: 业务分析师\n        profile: ba\n        inputs_from: []\n        outputs_to: [数据清洗]\n      - key: 数据清洗\n        profile: dataclean\n        inputs_from: [业务分析师]\n        outputs_to: [建模分析]\n  clone_count: 0\n  builtin: true\n  tags: [data, analytics, 5-role]\n```\n\n## 验收\n- [ ] 3 个 YAML 文件能被 `list_templates()` 解析\n- [ ] 旧 `profiles/_templates/` 5 个 SOUL.md.template 完整保留\n- [ ] 至少 1 个 team 可以从模板成功克隆",
-      "assignee": "work",
+      "title": "[Data] 3 个 TeamTemplate YAML",
+      "body": "## 背景\n模板市场需要内置 3 个团队模板作为冷启动内容。\n\n## 任务\n1. 创建 `D:/hermes-stack/data/teams/_templates/` 目录\n2. 编写 3 个 YAML：\n   - `t-data-analytics.yaml`：ba → dataclean → model → visual → report\n   - `t-software-dev.yaml`：pm → work → test → writer (与 dev-2)\n   - `t-content-create.yaml`：writer + 1 helper\n3. YAML 字段参考 DESIGN.md §3.2 TeamTemplate\n\n## 验收\n- [ ] `list_templates()` 返回 3 个\n- [ ] 每个 YAML 可被 `yaml.safe_load` 解析",
+      "assignee": "dev-2",
       "priority": 1,
-      "skills": [
-        "yaml",
-        "config-management"
-      ],
-      "labels": [
-        "data",
-        "phase1",
-        "template"
-      ],
-      "depends_on": [
-        "phase1-02"
-      ],
+      "skills": ["yaml", "config"],
+      "labels": ["data", "phase1", "template"],
+      "depends_on": ["phase1-02"],
       "estimated_hours": 2,
-      "acceptance": [
-        "创建 teams/_templates/ 目录",
-        "编写 3 个内置 TeamTemplate YAML",
-        "验证 list_templates() 返回 3 个"
-      ]
+      "acceptance": ["3 YAML 文件", "可被 list_templates 解析"]
     },
-    {
-      "id": "phase1-04",
-      "type": "task",
-      "title": "[Backend] 在 web_server.py 添加 /teams.json 等 5 个端点",
-      "body": "## 背景\n9120 现有 `/data.json` 端点只暴露 profile 列表，需要扩展为 Team 视角。\n\n## 任务\n在 `hermes_cli/web_server.py` 新增端点：\n\n### 1. GET /teams.json\n返回所有 Team 列表 + 每个 team 的 task 状态聚合\n```json\n{\n  \"teams\": [\n    {\n      \"id\": \"...\",\n      \"slug\": \"data-analytics\",\n      \"name\": \"数据分析 5 角色链\",\n      \"status\": \"active\",\n      \"member_count\": 5,\n      \"running_profiles\": 1,\n      \"task_summary\": {\n        \"triage\": 0, \"todo\": 2, \"scheduled\": 1, \"ready\": 1,\n        \"running\": 1, \"blocked\": 2, \"review\": 0, \"done\": 18, \"archived\": 0\n      },\n      \"sessions_total\": 156,\n      \"last_active\": \"2026-06-17T...\"\n    }\n  ],\n  \"templates\": [\n    { \"id\": \"t-data-analytics\", \"name\": \"...\", \"clone_count\": 12, \"category\": \"data\", \"icon\": \"📊\" }\n  ]\n}\n```\n\n### 2. GET /teams/{slug}.json\n单个 Team 详情：members[] + workflow + assets + tools + stats\n\n### 3. GET /teams/{slug}/tasks.json\nTeam 下所有 task，按 9 态分组\n```json\n{\n  \"team\": \"data-analytics\",\n  \"tasks\": {\n    \"triage\": [...], \"todo\": [...], \"scheduled\": [...], \"ready\": [...],\n    \"running\": [...], \"blocked\": [...], \"review\": [...], \"done\": [...], \"archived\": [...]\n  },\n  \"total\": 23\n}\n```\n\n### 4. GET /templates.json\n所有模板列表\n\n### 5. GET /teams/{slug}/tasks/kanban.json\n简化的 Kanban 数据（前端看板专用，只含 card 必要字段）\n\n## 复用\n- `kanban_db.list_tasks(tenant=slug)` 直接拿 task\n- `kanban_db.VALID_STATUSES` 9 态枚举\n- `ProfileInfo.gateway_running` 已有\n\n## 验收\n- [ ] 5 个端点 curl 测试返回正确 JSON\n- [ ] 错误处理：team 不存在返回 404 + 友好错误\n- [ ] 性能：单 team 100 tasks < 200ms",
-      "assignee": "work",
-      "priority": 1,
-      "skills": [
-        "fastapi",
-        "python"
-      ],
-      "labels": [
-        "backend",
-        "phase1",
-        "api"
-      ],
-      "depends_on": [
-        "phase1-02",
-        "phase1-03"
-      ],
-      "estimated_hours": 6,
-      "acceptance": [
-        "5 个端点全部实现并 curl 测试通过",
-        "复用 kanban_db.list_tasks + ProfileInfo",
-        "错误处理 404 友好"
-      ]
-    },
+
     {
       "id": "phase1-05",
       "type": "task",
-      "title": "[CLI] 新建 hermes team 子命令",
-      "body": "## 背景\n需要 CLI 入口创建/克隆/列出/启动 team，方便自动化和 dev 用。\n\n## 任务\n在 `hermes_cli/main.py` 或新建 `hermes_cli/teams_cmd.py` 添加子命令：\n\n### 1. hermes team list\n```\nhermes team list\n```\n列出所有 active team，输出表格：slug / name / member_count / status / last_active\n\n### 2. hermes team show <slug>\n```\nhermes team show data-analytics\n```\n显示单个 team 详情（YAML + 统计）\n\n### 3. hermes team clone <template_id> [slug]\n```\nhermes team clone t-data-analytics my-analytics\n```\n从模板克隆新 team，slug 可选（默认 = `<template_id>-<timestamp>`）\n\n### 4. hermes team start <slug>\n启动 team 所有成员 profile 的 gateway（用 hermes gateway start）\n\n### 5. hermes team pause <slug>\n停止 team 所有成员 profile 的 gateway\n\n### 6. hermes team archive <slug>\n归档（设 status=archived，YAML 移到 `~/.hermes/teams/.archived/`）\n\n## 参考\n- `hermes_cli/profiles.py:1034 delete_profile` 的实现风格\n- 现有 `hermes gateway start/stop` 命令\n- 现有 `scripts/profile-create.sh` 的语义\n\n## 验收\n- [ ] 6 个子命令全部可用\n- [ ] `hermes team clone t-data-analytics test-team` 真的创建 YAML\n- [ ] `hermes team start test-team` 启动 5 个 profile gateway",
-      "assignee": "work",
+      "title": "[CLI] hermes-dashboard team 子命令",
+      "body": "## 背景\n需要 CLI 入口创建/克隆/列出/启动 team。\n\n## 任务\n在 `src/hermes_dashboard/cli.py`（新建）添加：\n- `python -m hermes_dashboard team list`\n- `python -m hermes_dashboard team show <slug>`\n- `python -m hermes_dashboard team clone <template_id> [slug]`\n- `python -m hermes_dashboard team start <slug>`\n- `python -m hermes_dashboard team pause <slug>`\n- `python -m hermes_dashboard team archive <slug>`\n\n## 验收\n- [ ] 6 个子命令可用\n- [ ] `--help` 有完整说明",
+      "assignee": "dev-2",
       "priority": 2,
-      "skills": [
-        "python",
-        "cli-design"
-      ],
-      "labels": [
-        "backend",
-        "phase1",
-        "cli"
-      ],
-      "depends_on": [
-        "phase1-02"
-      ],
+      "skills": ["python", "cli", "argparse"],
+      "labels": ["backend", "phase1", "cli"],
+      "depends_on": ["phase1-02"],
       "estimated_hours": 4,
-      "acceptance": [
-        "6 个子命令全部实现",
-        "hermes team clone 测试通过"
-      ]
+      "acceptance": ["6 子命令可用", "team clone 测试通过"]
     },
+
     {
-      "id": "phase1-06",
+      "id": "phase1-04",
       "type": "task",
-      "title": "[Frontend] 在 9120 前端添加 Teams Tab + TeamView 组件",
-      "body": "## 背景\n9120 当前只有 Profile 卡片网格，需要叠加 Teams 维度。\n\n## 任务\n\n### 1. 顶部 Tab 切换\n在 dashboard 顶部加 Tab：`[Dashboard] [Profile] [Teams]`\n- 选中 Tab 内容区切换\n- 默认 Tab = Dashboard（保持现状）\n- Teams Tab 加载 `/teams.json`\n\n### 2. TeamView 组件（`web/src/TeamView.tsx`）\n参考 `wireframes/README.md §1 首页`\n```tsx\nfunction TeamView() {\n  const { data } = useFetch('/teams.json', { refresh: 30_000 });\n  return (\n    <div className=\"team-grid\">\n      <SummaryBar profiles={data.profiles_count}\n                  teams={data.teams.length}\n                  running={...} disk={...} />\n      <TeamGrid teams={data.teams} onClick={...} />\n    </div>\n  );\n}\n```\n\n### 3. TeamCard 组件（`web/src/TeamCard.tsx`）\n参考 `wireframes/README.md §2 团队详情` 卡片样式\n- 团队名 + 状态 dot\n- 成员头像横排（≤ 6 个）\n- 任务状态分布柱状图（mini bar chart）\n- sessions 总数 + last active\n- 启动按钮\n\n### 4. EmptyState 组件（`web/src/EmptyState.tsx`）\n当 teams=[] 时显示：\n- 🤖 机器人 icon（先用 emoji 占位）\n- 「还没有团队」标题\n- 描述 + 双 CTA（克隆推荐 / 进入团队库）\n- hint 提示\n\n## 技术约束\n- 用现有 Vite + React 技术栈\n- 不引入新依赖（mini bar chart 可手写 SVG）\n- 风格：暗色 + 紫蓝渐变 + 青色强调（与现有 9120 一致）\n\n## 验收\n- [ ] 顶部 Tab 切换工作正常\n- [ ] Teams Tab 显示团队卡片网格\n- [ ] 空状态显示 EmptyState\n- [ ] 点击团队卡片进入 `/teams/{slug}` 详情页（详情页占位即可，Phase 1 后续 issue）",
+      "title": "[Backend] dashboard_server.py 加 5 个 Team 端点",
+      "body": "## 背景\n9120 当前 stdlib http.server，需在 Handler.do_GET 加路由。\n\n## 任务\n在 `src/hermes_dashboard/dashboard_server.py` 的 `Handler.do_GET` 加：\n1. `GET /teams.json` — 团队列表 + 任务聚合\n2. `GET /teams/{slug}.json` — 团队详情\n3. `GET /teams/{slug}/tasks.json` — 9 态任务分组\n4. `GET /templates.json` — 模板列表\n5. `GET /teams/{slug}/tasks/kanban.json` — Kanban 专用\n\n## 注意\n- 路径解析：`self.path` 用 `urllib.parse.urlparse` + `path_params` 拆分\n- 404 处理：未匹配路径返回 404 + JSON `{error: NOT_FOUND}`\n- 复用现有 `collect_data()` 风格的 helper\n\n## 验收\n- [ ] 5 端点 curl 测试返回正确 JSON\n- [ ] 404 错误友好\n- [ ] 现有 /data.json / /quota.json 不破坏",
       "assignee": "work",
       "priority": 1,
-      "skills": [
-        "react",
-        "vite",
-        "frontend-design"
-      ],
-      "labels": [
-        "frontend",
-        "phase1",
-        "ui"
-      ],
-      "depends_on": [
-        "phase1-04"
-      ],
-      "estimated_hours": 8,
-      "acceptance": [
-        "Tab 切换工作正常",
-        "TeamCard 组件视觉与线框图一致",
-        "EmptyState 在空数据时显示"
-      ]
+      "skills": ["python", "http.server", "stdlib"],
+      "labels": ["backend", "phase1", "api"],
+      "depends_on": ["phase1-02", "phase1-11"],
+      "estimated_hours": 6,
+      "acceptance": ["5 端点全过", "404 处理", "向后兼容"]
     },
+
+    {
+      "id": "phase1-06a",
+      "type": "task",
+      "title": "[Frontend] dashboard.html 加 Teams Tab 切换",
+      "body": "## 背景\n9120 dashboard.html 当前只有 13 profile 卡片，需叠加 Team Tab。\n\n## 任务\n修改 `src/hermes_dashboard/static/dashboard.html`：\n1. 顶部加 Tab 切换按钮 `[Dashboard] [Profile] [Teams]`\n2. JS fetch `/teams.json`，渲染 TeamCard 网格\n3. 空状态显示 EmptyState（机器人 + 双 CTA）\n\n## 验收\n- [ ] Tab 切换工作\n- [ ] Teams Tab 显示 TeamCard 网格（用现有 grid CSS）\n- [ ] 30s 轮询刷新",
+      "assignee": "dev-2",
+      "priority": 1,
+      "skills": ["html", "css", "javascript"],
+      "labels": ["frontend", "phase1", "ui"],
+      "depends_on": ["phase1-04"],
+      "estimated_hours": 2,
+      "acceptance": ["Tab 切换工作", "TeamCard 渲染", "30s 轮询"]
+    },
+
+    {
+      "id": "phase1-06b",
+      "type": "task",
+      "title": "[Frontend] TeamCard 组件",
+      "body": "## 任务\ndashboard.html 中加 TeamCard 组件：\n- 团队名 + 状态 dot\n- 成员头像横排（≤ 6 个）\n- 9 态 mini bar chart\n- sessions + last active\n- 启动按钮\n\n## 验收\n- [ ] 视觉与 wireframes §1 一致",
+      "assignee": "work",
+      "priority": 1,
+      "skills": ["html", "css"],
+      "labels": ["frontend", "phase1", "ui"],
+      "depends_on": ["phase1-06a"],
+      "estimated_hours": 3,
+      "acceptance": ["TeamCard 渲染", "与线框图视觉一致"]
+    },
+
+    {
+      "id": "phase1-06c",
+      "type": "task",
+      "title": "[Frontend] EmptyState 组件",
+      "body": "## 任务\ndashboard.html 中加 EmptyState：\n- 🤖 emoji icon\n- 「还没有团队」标题\n- 描述 + 双 CTA\n- hint 提示\n\n## 验收\n- [ ] 空数据显示 EmptyState\n- [ ] 非空数据不显示",
+      "assignee": "work",
+      "priority": 1,
+      "skills": ["html", "css"],
+      "labels": ["frontend", "phase1", "ui"],
+      "depends_on": ["phase1-06b"],
+      "estimated_hours": 2,
+      "acceptance": ["EmptyState 在空数据显示"]
+    },
+
     {
       "id": "phase1-07",
       "type": "task",
       "title": "[Frontend] 团队详情页 /teams/{slug}",
-      "body": "## 背景\n点击 TeamCard 后进入详情页，需要展示成员、统计、任务。\n\n## 任务\n新建 `web/src/pages/TeamDetail.tsx`\n\n### 布局（参考 wireframes §2）\n```\n┌────────────────────────────────────────┐\n│ ← 返回  Team: 数据分析 5 角色链  [⚙]    │\n├────────────────────────────────────────┤\n│ 团队统计条: 5p · 23 tasks · 156 sess    │\n├────────────────┬───────────────────────┤\n│ 团队成员列表   │ 任务状态 9 态柱状图    │\n│  ● ba 队长     │  todo   2  ▓▓░        │\n│  ● dataclean   │  ready  1  ▓░░        │\n│  ○ model       │  running 1 ▓░░        │\n│  ○ visual      │  blocked 2 ▓▓░░       │\n│  ○ report      │  done   18 ▓▓▓▓▓▓▓▓   │\n│                │                        │\n│ 工作流 DAG     │ 最近任务速览           │\n│ (简化版)       │  3 条卡片              │\n├────────────────┴───────────────────────┤\n│ [→ 完整任务看板]                         │\n└────────────────────────────────────────┘\n```\n\n### 数据源\n- 团队基本信息：`GET /teams/{slug}.json`\n- 任务状态：`/teams.json` 已含 `task_summary`\n- 最近任务：`GET /teams/{slug}/tasks.json?limit=5`\n\n### 交互\n- 点击成员 → 跳转到该 profile 的 9119 chat\n- 点击最近任务 → 跳转到任务详情页（占位）\n- 点击「完整任务看板」→ 跳到 `/teams/{slug}/tasks`\n\n## 验收\n- [ ] 团队详情页 1:1 对应 wireframes §2\n- [ ] 9 态柱状图正确渲染\n- [ ] 跳转到 chat/profile/任务看板工作正常",
-      "assignee": "work",
+      "body": "## 任务\n新建 `src/hermes_dashboard/static/team-detail.html`：\n- 团队名 + 状态\n- 统计条 (members / tasks / sessions / disk)\n- 成员列表（左侧）\n- 9 态柱状图（中间）\n- 最近任务（右侧）\n- 「完整任务看板」链接\n\n## 验收\n- [ ] 布局与 wireframes §2 一致\n- [ ] fetch `/teams/{slug}.json` + `/teams/{slug}/tasks.json?limit=5`",
+      "assignee": "dev-2",
       "priority": 2,
-      "skills": [
-        "react",
-        "frontend-design"
-      ],
-      "labels": [
-        "frontend",
-        "phase1",
-        "ui"
-      ],
-      "depends_on": [
-        "phase1-06"
-      ],
+      "skills": ["html", "css", "javascript"],
+      "labels": ["frontend", "phase1", "ui"],
+      "depends_on": ["phase1-06c"],
       "estimated_hours": 6,
-      "acceptance": [
-        "详情页布局与线框图一致",
-        "9 态柱状图正确",
-        "跳转链接工作"
-      ]
+      "acceptance": ["详情页布局", "9 态柱图", "跳转链接工作"]
     },
+
     {
       "id": "phase1-08",
       "type": "task",
-      "title": "[Frontend] 任务看板 /teams/{slug}/tasks (9 态 Kanban)",
-      "body": "## 背景\n核心页面：9 态 Kanban 看板，对应 `kanban_db.py:100 VALID_STATUSES`。\n\n## 任务\n新建 `web/src/pages/TaskBoard.tsx`\n\n### 布局（参考 wireframes §3）\n横向 8 列（done 列默认折叠为统计条）：\n```\n[triage|todo|scheduled|ready|running|blocked|review] + [done ▲ 18]\n```\n\n### 卡片字段\n- ID（短）+ title\n- priority（红/黄/绿 emoji）\n- assignee（profile 名）\n- workflow_template_id（如有）\n- running 卡：worker + 已运行时长\n- blocked 卡：last_failure_error 摘要\n\n### 交互\n- 拖拽改 status（Phase 1 可选，Phase 2 加）\n- 卡片点击 → 详情抽屉/页面（占位）\n- 顶部筛选：按 assignee\n- 「+ 新建任务」按钮（占位）\n\n### 轮询\n每 10s 刷新一次（用现有 useFetch hook）\n\n## 验收\n- [ ] 9 态全部展示\n- [ ] 卡片信息完整\n- [ ] done 列默认折叠，显示完成数",
-      "assignee": "work",
+      "title": "[Frontend] 9 态 Kanban 看板",
+      "body": "## 任务\n新建 `src/hermes_dashboard/static/team-kanban.html`：\n- 横向 8 列（done 折叠）\n- 卡片：ID / title / priority / assignee / workflow_template_id\n- running 卡：worker + 时长\n- blocked 卡：last_failure_error\n- 10s 轮询\n\n## 验收\n- [ ] 9 态 Kanban 横向展示\n- [ ] 卡片字段完整\n- [ ] 10s 自动刷新",
+      "assignee": "dev-2",
       "priority": 2,
-      "skills": [
-        "react",
-        "frontend-design",
-        "kanban"
-      ],
-      "labels": [
-        "frontend",
-        "phase1",
-        "ui"
-      ],
-      "depends_on": [
-        "phase1-06"
-      ],
+      "skills": ["html", "css", "javascript"],
+      "labels": ["frontend", "phase1", "ui"],
+      "depends_on": ["phase1-06c"],
       "estimated_hours": 6,
-      "acceptance": [
-        "9 态 Kanban 横向展示",
-        "卡片字段完整",
-        "10s 自动刷新"
-      ]
+      "acceptance": ["9 列 Kanban", "卡片完整", "10s 轮询"]
     },
+
     {
       "id": "phase1-09",
       "type": "task",
-      "title": "[Test] 端到端测试：克隆 → 启动 → 任务 → 看板",
-      "body": "## 背景\nPhase 1 完成后必须有 E2E 验证，否则重构 Phase 2 时容易回归。\n\n## 任务\n在 `tests/hermes_cli/test_team_phase1.py` 新建测试：\n\n### Test 1: 数据模型\n- `load_team('nonexistent')` 返回 None\n- `list_teams()` 返回 [] when 空目录\n- `clone_from_template('t-data-analytics', 'test-team', 'tester')` 创建 YAML\n- `list_teams()` 返回 1 项\n- `load_team('test-team').members[0].is_lead == True`\n\n### Test 2: API 端点\n- `GET /teams.json` 返回 200 + JSON\n- `GET /teams/nonexistent.json` 返回 404\n- `GET /teams/{slug}/tasks.json` 返回 9 态分组\n\n### Test 3: 端到端\n- 创建 3 个 dummy task（不同 status）\n- 验证 `GET /teams/{slug}/tasks.json` 分组正确\n- 验证 `task_summary` 数字与实际 task 数匹配\n\n### Test 4: 向后兼容\n- 验证现有 `/data.json` 端点仍返回 profiles 数组\n- 验证现有 profile list 字段无变化\n\n## 验收\n- [ ] 4 组测试全通过\n- [ ] pytest --cov 显示 teams.py 覆盖率 ≥ 80%\n- [ ] E2E 测试 30s 内完成",
+      "title": "[Test] E2E 测试",
+      "body": "## 任务\n新建 `tests/test_team_phase1.py`：\n- Test 1: 数据模型（5 断言）\n- Test 2: API 端点（200/404/分组）\n- Test 3: 端到端（克隆 → 启动 → task → 看板）\n- Test 4: 向后兼容（现有 /data.json 不变）\n\n## 验收\n- [ ] 4 组测试全过\n- [ ] 覆盖率 ≥ 80%\n- [ ] CI 通过",
       "assignee": "test",
       "priority": 1,
-      "skills": [
-        "pytest",
-        "integration-testing"
-      ],
-      "labels": [
-        "test",
-        "phase1",
-        "e2e"
-      ],
-      "depends_on": [
-        "phase1-04",
-        "phase1-06"
-      ],
+      "skills": ["python", "unittest"],
+      "labels": ["test", "phase1", "e2e"],
+      "depends_on": ["phase1-04", "phase1-06"],
       "estimated_hours": 4,
-      "acceptance": [
-        "4 组测试全通过",
-        "覆盖率 ≥ 80%",
-        "E2E < 30s"
-      ]
+      "acceptance": ["4 组测试全过", "覆盖率 ≥ 80%", "CI 通过"]
     },
+
     {
       "id": "phase1-10",
       "type": "task",
       "title": "[Writer] Phase 1 用户文档",
-      "body": "## 背景\n交付要带文档，否则用户不知道 Team 是什么、怎么用。\n\n## 任务\n在 `D:/hermes-stack/data/teams/README.md`（新建）和现有 `docs/` 添加：\n\n### 1. README.md（用户文档）\n- 什么是 Team（与 Profile 关系）\n- 快速开始：克隆第一个 team\n- 命令清单：`hermes team list/show/clone/start/pause/archive`\n- 故障排查：常见错误\n\n### 2. 内置模板说明\n- 3 个内置模板各自适用场景\n- 如何基于模板二次修改\n\n### 3. 概念文档（`docs/concepts/team.md`）\n- Team 与 Profile 的边界\n- 多 Team 共享 Profile 的策略\n- Team 归档与删除\n\n## 验收\n- [ ] README 含所有 6 个 CLI 命令\n- [ ] 3 个内置模板有截图/描述\n- [ ] 中英文一致",
+      "body": "## 任务\n新建 `docs/user/README.md`：\n- 什么是 Team\n- 快速开始：克隆第一个 team\n- 命令清单：6 个 CLI 命令\n- 故障排查\n\n新建 `docs/concepts/team.md`：\n- Team 与 Profile 边界\n- 多 Team 共享 Profile 策略\n- Team 归档\n\n## 验收\n- [ ] README 含 6 个 CLI 命令\n- [ ] 3 个内置模板说明",
       "assignee": "writer",
       "priority": 2,
-      "skills": [
-        "documentation",
-        "user-guide"
-      ],
-      "labels": [
-        "docs",
-        "phase1"
-      ],
-      "depends_on": [
-        "phase1-09"
-      ],
+      "skills": ["documentation"],
+      "labels": ["docs", "phase1"],
+      "depends_on": ["phase1-09"],
       "estimated_hours": 3,
-      "acceptance": [
-        "用户 README 完成",
-        "概念文档完成",
-        "中英一致"
-      ]
+      "acceptance": ["用户 README", "概念文档"]
+    },
+
+    {
+      "id": "phase1-tl-01",
+      "type": "task",
+      "title": "[TL] 架构评审 phase1-02/04/11",
+      "body": "## 背景\n按 AUDIT-REPORT §2.3 + WORKFLOW-IMPROVEMENTS §2.2，tl profile 必须评审跨模块 PR。\n\n## 任务\n对以下 PR 写评审意见（评论形式）：\n1. phase1-02 Team 数据模型 PR\n2. phase1-11 PG DDL PR\n3. phase1-04 dashboard_server.py 端点 PR\n\n## 评审模板\n```markdown\n## 评审结论：[approve | request changes | comment]\n\n### 阻塞问题\n- [P0] xxx\n\n### 建议项\n- [P1] xxx\n\n### 表扬\n- xxx\n```\n\n## 验收\n- [ ] 3 个 PR 都有 tl 评论\n- [ ] P0 问题必须解决才能合并",
+      "assignee": "tl",
+      "priority": 1,
+      "skills": ["architecture", "code-review"],
+      "labels": ["review", "phase1"],
+      "depends_on": ["phase1-02", "phase1-04", "phase1-11"],
+      "estimated_hours": 2,
+      "acceptance": ["3 PR 评审完成", "P0 问题跟踪"]
     }
   ],
+
   "execution_order": [
-    {
-      "day": 1,
-      "parallel": [
-        "phase1-02"
-      ],
-      "depends_on": [],
-      "notes": "Day 1: 启动数据模型设计"
-    },
-    {
-      "day": 2,
-      "parallel": [
-        "phase1-03"
-      ],
-      "depends_on": [
-        "phase1-02"
-      ],
-      "notes": "Day 2: 模板 YAML 编写"
-    },
-    {
-      "day": "3-4",
-      "parallel": [
-        "phase1-04",
-        "phase1-05"
-      ],
-      "depends_on": [
-        "phase1-03"
-      ],
-      "notes": "Day 3-4: API 端点 + CLI 子命令（并行）"
-    },
-    {
-      "day": "5-7",
-      "parallel": [
-        "phase1-06"
-      ],
-      "depends_on": [
-        "phase1-04"
-      ],
-      "notes": "Day 5-7: 前端 TeamView + TeamCard + EmptyState（最大块）"
-    },
-    {
-      "day": "8-9",
-      "parallel": [
-        "phase1-07",
-        "phase1-08"
-      ],
-      "depends_on": [
-        "phase1-06"
-      ],
-      "notes": "Day 8-9: 详情页 + 任务看板（并行）"
-    },
-    {
-      "day": 10,
-      "parallel": [
-        "phase1-09",
-        "phase1-10"
-      ],
-      "depends_on": [
-        "phase1-07",
-        "phase1-08"
-      ],
-      "notes": "Day 10: E2E 测试 + 文档"
-    }
+    {"day": 0, "parallel": ["phase1-00"], "notes": "✅ Git 基线 commit (4ebd8f6)"},
+    {"day": 1, "parallel": ["phase1-02", "phase1-11", "phase1-03"], "notes": "D+1: work 双线 + dev-2 模板"},
+    {"day": 2, "parallel": ["phase1-02", "phase1-11", "phase1-05"], "notes": "D+2: work 收尾 + dev-2 CLI"},
+    {"day": "3-4", "parallel": ["phase1-04", "phase1-06a", "phase1-03"], "notes": "D+3-4: 核心 API + 前端 Tab + 模板完成"},
+    {"day": "5-7", "parallel": ["phase1-06b", "phase1-06c", "phase1-07", "phase1-08"], "notes": "D+5-7: 前端组件 + 详情页 + 看板"},
+    {"day": "8-9", "parallel": ["phase1-09", "phase1-tl-01"], "notes": "D+8-9: E2E 测试 + tl 评审"},
+    {"day": 10, "parallel": ["phase1-10"], "notes": "D+10: 文档"},
+    {"day": 11, "parallel": [], "notes": "D+11: Sprint W1 总结"}
   ],
+
   "kanban_create_commands": {
-    "_note": "下面是投递到 hermes kanban 的示例命令（可直接复制）",
-    "epic": "hermes kanban create '[Epic] Phase 1: 团队视角 + 任务看板' --body '<...>' --assignee pm --priority 0 --skill writing-plans --skill agent-team --tenant phase1-01 --triage",
-    "issue_02": "hermes kanban create '[Backend] 新建 hermes_cli/teams.py 数据模型' --assignee work --priority 1 --skill software-development --skill simplify-code --tenant phase1-02",
-    "issue_03": "hermes kanban create '[Backend] 迁移 _templates/ 到 teams/_templates/ 并新建 3 个 TeamTemplate YAML' --assignee work --priority 1 --skill yaml --skill config-management --tenant phase1-03 --parent phase1-02",
-    "issue_04": "hermes kanban create '[Backend] 在 web_server.py 添加 /teams.json 等 5 个端点' --assignee work --priority 1 --skill fastapi --skill python --tenant phase1-04 --parent phase1-02 --parent phase1-03",
-    "issue_05": "hermes kanban create '[CLI] 新建 hermes team 子命令' --assignee work --priority 2 --skill python --skill cli-design --tenant phase1-05 --parent phase1-02",
-    "issue_06": "hermes kanban create '[Frontend] 在 9120 前端添加 Teams Tab + TeamView 组件' --assignee work --priority 1 --skill react --skill vite --skill frontend-design --tenant phase1-06 --parent phase1-04",
-    "issue_07": "hermes kanban create '[Frontend] 团队详情页 /teams/{slug}' --assignee work --priority 2 --skill react --skill frontend-design --tenant phase1-07 --parent phase1-06",
-    "issue_08": "hermes kanban create '[Frontend] 任务看板 /teams/{slug}/tasks (9 态 Kanban)' --assignee work --priority 2 --skill react --skill frontend-design --skill kanban --tenant phase1-08 --parent phase1-06",
-    "issue_09": "hermes kanban create '[Test] 端到端测试：克隆 → 启动 → 任务 → 看板' --assignee test --priority 1 --skill pytest --skill integration-testing --tenant phase1-09 --parent phase1-04 --parent phase1-06",
-    "issue_10": "hermes kanban create '[Writer] Phase 1 用户文档' --assignee writer --priority 2 --skill documentation --skill user-guide --tenant phase1-10 --parent phase1-09"
+    "_note": "复制到 hermes CLI 执行（hermes kanban create ...）",
+    "issue_01": "hermes kanban create '[Epic] Phase 1: 团队视角 + 任务看板' --assignee pm --priority 0 --skill writing-plans --tenant phase1-01 --triage",
+    "issue_02": "hermes kanban create '[Backend] Team 数据模型 (src/hermes_dashboard/teams.py)' --assignee work --priority 1 --skill python --skill dataclasses --skill yaml --tenant phase1-02",
+    "issue_11": "hermes kanban create '[Backend] PostgreSQL DDL (migrations/001_init.sql)' --assignee work --priority 1 --skill postgresql --skill sql --skill migrations --tenant phase1-11",
+    "issue_03": "hermes kanban create '[Data] 3 个 TeamTemplate YAML' --assignee dev-2 --priority 1 --skill yaml --skill config --tenant phase1-03 --parent phase1-02",
+    "issue_05": "hermes kanban create '[CLI] hermes-dashboard team 子命令' --assignee dev-2 --priority 2 --skill python --skill cli --skill argparse --tenant phase1-05 --parent phase1-02",
+    "issue_04": "hermes kanban create '[Backend] dashboard_server.py 加 5 个 Team 端点' --assignee work --priority 1 --skill python --skill http.server --skill stdlib --tenant phase1-04 --parent phase1-02 --parent phase1-11",
+    "issue_06a": "hermes kanban create '[Frontend] dashboard.html 加 Teams Tab 切换' --assignee dev-2 --priority 1 --skill html --skill css --skill javascript --tenant phase1-06a --parent phase1-04",
+    "issue_06b": "hermes kanban create '[Frontend] TeamCard 组件' --assignee work --priority 1 --skill html --skill css --tenant phase1-06b --parent phase1-06a",
+    "issue_06c": "hermes kanban create '[Frontend] EmptyState 组件' --assignee work --priority 1 --skill html --skill css --tenant phase1-06c --parent phase1-06b",
+    "issue_07": "hermes kanban create '[Frontend] 团队详情页 /teams/{slug}' --assignee dev-2 --priority 2 --skill html --skill css --skill javascript --tenant phase1-07 --parent phase1-06c",
+    "issue_08": "hermes kanban create '[Frontend] 9 态 Kanban 看板' --assignee dev-2 --priority 2 --skill html --skill css --skill javascript --tenant phase1-08 --parent phase1-06c",
+    "issue_09": "hermes kanban create '[Test] E2E 测试' --assignee test --priority 1 --skill python --skill unittest --tenant phase1-09 --parent phase1-04 --parent phase1-06",
+    "issue_10": "hermes kanban create '[Writer] Phase 1 用户文档' --assignee writer --priority 2 --skill documentation --tenant phase1-10 --parent phase1-09",
+    "issue_tl_01": "hermes kanban create '[TL] 架构评审 phase1-02/04/11' --assignee tl --priority 1 --skill architecture --skill code-review --tenant phase1-tl-01 --parent phase1-02 --parent phase1-04 --parent phase1-11"
   },
+
   "totals": {
     "epic_count": 1,
-    "task_count": 9,
-    "total_estimated_hours": 45,
-    "total_calendar_days": 10,
+    "task_count": 13,
+    "total_estimated_hours": 44.5,
+    "total_calendar_days": 11,
     "profile_distribution": {
       "pm": 1,
-      "work": 6,
+      "work": 5,
+      "dev-2": 5,
       "test": 1,
-      "writer": 1
-    }
+      "writer": 1,
+      "tl": 1
+    },
+    "git_baseline_commit": "4ebd8f6",
+    "corrections_applied": true
   }
 }
