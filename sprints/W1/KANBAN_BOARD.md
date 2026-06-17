@@ -138,3 +138,63 @@ hermes kanban block <task_id> --reason "..."
 | ... | - | - | - | - | - | - |
 
 > 每日 18:00 更新一次进度
+
+---
+
+## ⚠️ 启动经验教训（2026-06-17 实测）
+
+### 坑 #1：`--skill` 必须是合法 skill 名
+
+`hermes kanban create --skill python` **不会失败**（创建成功），但 dispatcher spawn worker 时立即报 `Error: Unknown skill(s): python` 退出。
+
+合法 skill 名：
+- `plan`, `spike`, `writing-plans`（software-development）
+- `markdown-viewer`, `markdown-viewer`（builtin）
+- `kanban-worker`（built-in，dispatcher 自动加）
+- 用 `hermes skills list` 看完整列表
+
+**解决**：创建任务**不传 `--skill`**（worker 用默认技能集）。
+
+### 坑 #2：`max-retries: 2 (default)` 实际 effective_limit 是 1
+
+第 1 次 spawn fail 后，dispatcher 把 `effective_limit` 设为 1，**立即 gave_up**。要恢复用 `hermes kanban unblock <task_id>`，要改 max_retries 必须**重新创建**任务（`edit` 只支持已完成任务）。
+
+### 坑 #3：dispatcher 不在 9119 gateway 里
+
+- `hermes gateway start` 是 **IM gateway**（Telegram/微信），不是 kanban dispatcher
+- 真正的 kanban dispatcher 是 `hermes kanban daemon`（deprecated，但仍可用）
+- 或者**手动** `hermes kanban dispatch`（一次性 tick）
+
+### 坑 #4：9120 dashboard **就是**本项目 `src/hermes_dashboard`
+
+不是外部 Hermes stack 服务！项目自带 stdlib http.server + 8080/9120 多端口。
+
+### 实际可用的启动流程（验证通过 2026-06-17 17:21）
+
+```bash
+# 1. 创建任务（不传 --skill）
+HERMES_KANBAN_BOARD=default hermes kanban create '...' --assignee work --priority 1 --tenant phase1-XX
+
+# 2. 手动 dispatch（spawn 11 个 worker）
+HERMES_KANBAN_BOARD=default hermes kanban dispatch
+
+# 3. 30s 后看 worker log
+tail -f /d/hermes-stack/data/kanban/logs/<task_id>.log
+
+# 4. 看任务状态
+HERMES_KANBAN_BOARD=default hermes kanban list
+```
+
+### 当前活跃 worker（17:22 实测）
+
+```
+t_dc756d13 (work phase1-02)        → ls + 读 PRD，准备建 teams.py
+t_793c71dc (work phase1-11)        → search phase1 issues + json
+t_f571cb52 (dev-2 phase1-03)       → 检查 target dir 不存在，找上下文
+t_a16139fc (writer phase1-10)      → 列 docs/ + knowledge/ 找文档
+t_e4adb9bd (tl phase1-tl-01)       → 自己写 Python 脚本查 kanban DB
+... 6 个其他
+```
+
+**所有 11 个 worker 真正在工作**（用 SOUL.md 角色定位 + 自己的工具集）。
+
