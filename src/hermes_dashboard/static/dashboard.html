@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hermes Profile Dashboard</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #0f1419; color: #e6e6e6; padding: 24px;
+  }
+  h1 { font-size: 22px; margin-bottom: 8px; color: #fff; }
+  .subtitle { color: #888; font-size: 13px; margin-bottom: 20px; }
+  .status-bar { display: flex; gap: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+  .status-pill { padding: 6px 12px; border-radius: 4px; font-size: 13px; background: #1a1f2e; }
+  .status-pill .label { color: #888; }
+  .status-pill .value { color: #fff; font-weight: 600; margin-left: 6px; }
+  .status-pill.ok { border-left: 3px solid #4ade80; }
+  .status-pill.warn { border-left: 3px solid #facc15; }
+  .status-pill.err { border-left: 3px solid #f87171; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card {
+    background: #1a1f2e; border-radius: 6px; padding: 16px;
+    border-left: 4px solid #4ade80; transition: transform 0.1s;
+  }
+  .card:hover { transform: translateY(-1px); }
+  .card.err { border-left-color: #f87171; }
+  .card.warn { border-left-color: #facc15; }
+  .card.idle { border-left-color: #4b5563; }
+  .card-name { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .card-status { font-size: 12px; color: #888; margin-bottom: 12px; }
+  .card-status .badge { display: inline-block; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-right: 4px; }
+  .badge.running { background: #064e3b; color: #6ee7b7; }
+  .badge.idle { background: #1f2937; color: #9ca3af; }
+  .badge.err { background: #7f1d1d; color: #fca5a5; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12px; }
+  .metric { background: #0f1419; padding: 6px 10px; border-radius: 4px; }
+  .metric .k { color: #888; }
+  .metric .v { color: #e6e6e6; font-weight: 500; }
+  .footer { margin-top: 24px; color: #666; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+<h1>⚕ Hermes Profile Dashboard</h1>
+<div class="subtitle" id="subtitle">Loading...</div>
+<div class="status-bar" id="statusbar"></div>
+<div class="grid" id="grid"></div>
+<div class="footer">
+  Auto-refresh every 30s · 
+  <a href="http://127.0.0.1:9119/chat" style="color:#60a5fa">Original Chat (9119)</a> · 
+  <a href="/chat" style="color:#86efac">Patched Chat (9120)</a> · 
+  <a href="/data.json" style="color:#60a5fa">JSON</a> · 
+  <a href="/quota.json" style="color:#facc15">Quota</a>
+</div>
+
+<script>
+function fmtAge(hours) {
+  if (hours === null || hours === undefined) return "—";
+  if (hours < 1) return "<1h";
+  if (hours < 24) return `${hours}h`;
+  return `${Math.floor(hours / 24)}d`;
+}
+
+function classify(p, dashOk) {
+  if (!dashOk) return 'err';
+  if (p.alive && p.http === 200) return 'ok';
+  if (p.pid === null) return 'idle';
+  return 'warn';
+}
+
+function render(d) {
+  const subtitle = `${d.timestamp} · Dashboard ${d.dashboard_listening ? '✓ listening' : '✗ DOWN'}`;
+  document.getElementById('subtitle').textContent = subtitle;
+  
+  const totalSessions = d.profiles.reduce((a, p) => a + p.sessions, 0);
+  const totalDisk = d.profiles.reduce((a, p) => a + p.disk_mb, 0);
+  const runningCount = d.profiles.filter(p => p.alive).length;
+  
+  document.getElementById('statusbar').innerHTML = `
+    <div class="status-pill ${d.dashboard_listening ? 'ok' : 'err'}">
+      <span class="label">Dashboard</span>
+      <span class="value">${d.dashboard_listening ? 'OK' : 'DOWN'}</span>
+    </div>
+    <div class="status-pill">
+      <span class="label">Running</span>
+      <span class="value">${runningCount}/${d.profiles.length}</span>
+    </div>
+    <div class="status-pill">
+      <span class="label">Sessions</span>
+      <span class="value">${totalSessions}</span>
+    </div>
+    <div class="status-pill">
+      <span class="label">Disk</span>
+      <span class="value">${(totalDisk/1024).toFixed(1)} GB</span>
+    </div>
+  `;
+  
+  document.getElementById('grid').innerHTML = d.profiles.map(p => {
+    const cls = classify(p, d.dashboard_listening);
+    const badge = p.alive 
+      ? '<span class="badge running">RUNNING</span>' 
+      : '<span class="badge idle">IDLE</span>';
+    return `
+      <div class="card ${cls}">
+        <div class="card-name">${p.name}</div>
+        <div class="card-status">
+          ${badge}
+          PID ${p.pid || '—'} · HTTP ${p.http}
+        </div>
+        <div class="metrics">
+          <div class="metric"><span class="k">Sessions</span><br><span class="v">${p.sessions}</span></div>
+          <div class="metric"><span class="k">Disk</span><br><span class="v">${p.disk_mb} MB</span></div>
+          <div class="metric"><span class="k">Last used</span><br><span class="v">${fmtAge(p.last_session_age_hours)} ago</span></div>
+          <div class="metric"><span class="k">Status</span><br><span class="v">${p.alive ? 'alive' : 'stopped'}</span></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+fetch('/data.json')
+  .then(r => r.json())
+  .then(d => render(d))
+  .catch(err => {
+    document.getElementById('grid').innerHTML = `<div class="card err" style="grid-column: 1/-1">
+      <div class="card-name">Failed to load /data.json</div>
+      <div class="card-status">${err}</div>
+    </div>`;
+  });
+
+setTimeout(() => location.reload(), 30000);
+</script>
+</body>
+</html>

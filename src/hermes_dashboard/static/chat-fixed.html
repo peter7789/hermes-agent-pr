@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hermes Chat (Patched - Same Origin)</title>
+<style>
+  body { margin: 0; padding: 0; background: white; }
+  .patch-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 999999;
+    background: #7c3aed; color: white; padding: 6px 12px; font-size: 12px;
+    display: flex; align-items: center; gap: 10px; font-family: sans-serif;
+  }
+  iframe { width: 100%; height: calc(100vh - 30px); margin-top: 30px; border: 0; }
+  .status { font-size: 11px; opacity: 0.9; }
+</style>
+</head>
+<body>
+<div class="patch-banner">
+  <span>⚕ Hermes Chat (Patched)</span>
+  <span class="status" id="status">loading...</span>
+</div>
+<iframe id="f" src="/chat-proxy"></iframe>
+<script>
+// 父页面无法跨域访问 iframe.window
+// 但因为 iframe src=/chat-proxy（同源 9120），chat-proxy 已经把修复后的 HTML 直接发回，
+// 浏览器把它当作 9120 同源页面渲染——所以 mock 自动注入
+document.getElementById('f').addEventListener('load', () => {
+  document.getElementById('status').textContent = '✓ chat loaded (patched)';
+  document.getElementById('status').style.color = '#86efac';
+});
+</script>
+</body>
+</html>
