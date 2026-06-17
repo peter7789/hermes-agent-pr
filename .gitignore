@@ -11,3 +11,9 @@ dist/
 .vscode/
 .idea/
 *.log
+
+# Local secrets / config — see config.toml.example for the template
+config.toml
+.env
+.env.*
+!.env.example

@@ -1,0 +1,72 @@
+# Hermes Dashboard — runtime configuration (TEMPLATE)
+#
+# This file is the template. Copy to `config.toml` and fill in real values:
+#
+#     cp config.toml.example config.toml
+#     $EDITOR config.toml
+#
+# `config.toml` is gitignored (it carries secrets). This file is committed.
+#
+# Format: TOML (stdlib `tomllib` reads it on Python ≥ 3.11; the project
+# targets ≥ 3.10 so older interpreters need `tomli` — pin in
+# `[project.dependencies]` if you start consuming this file from code).
+#
+# Current state (2026-06-17): this file is documentation / future-use. No
+# code in `dashboard_server.py` reads it yet — that hardcoded-path
+# extraction is a future task. Wire it in by either:
+#
+#   import tomllib
+#   with open("config.toml", "rb") as f:
+#       cfg = tomllib.load(f)
+#   db = cfg["database"]
+#
+# or use `tomli` on Python < 3.11.
+
+[database]
+# Connection parameters for the local PostgreSQL server.
+host = "127.0.0.1"
+port = 5432
+user = "your_db_user"
+password = "your_db_password"
+
+# Database to connect to for session bootstrap (DDL, introspection, etc.).
+# Other databases in `available_databases` can be selected per-feature.
+default_db = "postgres"
+
+# Catalog of databases present on this server, captured via `psql \l`.
+# 2026-06-17: cleaned up the unused clones (`atheos`, `geo_platform`,
+# `lobechat`, `mindgraph`, `neuroclaw_db` dropped — were scratch/test
+# databases). Only `mydb` (the working DB) and `postgres` (system catalog)
+# remain alongside the `template0` / `template1` system templates (which
+# are never listed here since `datistemplate=false` excludes them).
+#
+# `mydb` is owned by `myuser` (not `root`) — root has limited privileges
+# on it; check GRANTs before reading or writing there.
+available_databases = [
+    "mydb",
+    "postgres",
+]
+
+# -----------------------------------------------------------------------------
+# Future sections (placeholders — uncomment and fill when wired into code):
+# -----------------------------------------------------------------------------
+#
+# [server]
+# port = 9120
+# host = "127.0.0.1"
+#
+# [profiles]
+# # Currently hardcoded in dashboard_server.py PROFILES dict (13 entries).
+# # Will move here once the extraction is consolidated.
+# list = [
+#     "work", "assistant", "playground", "pm", "writer",
+#     "ba", "dataclean", "model", "visual", "report",
+#     "monitor", "ops", "sre",
+# ]
+#
+# [quotas]
+# # Per-profile session/disk caps. Currently QUOTAS dict in dashboard_server.py.
+# work       = { sessions = 200, disk_mb = 5000 }
+# assistant  = { sessions = 100, disk_mb = 1000 }
+# playground = { sessions = 50,  disk_mb = 500 }
+# # ... etc.
