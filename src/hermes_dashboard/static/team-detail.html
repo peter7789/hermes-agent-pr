@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Hermes · 团队详情</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    background: #0f1419; color: #e6e6e6; padding: 16px 20px 32px;
+    min-height: 100vh;
+  }
+
+  /* ─── Top bar ─── */
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .topbar .brand { font-size: 16px; color: #fff; font-weight: 600; }
+  .topbar .breadcrumb { color: #888; font-size: 13px; }
+  .topbar .breadcrumb a { color: #60a5fa; text-decoration: none; }
+  .topbar .breadcrumb a:hover { text-decoration: underline; }
+  .topbar .breadcrumb .sep { color: #4b5563; margin: 0 4px; }
+  .topbar .spacer { flex: 1; }
+  .topbar .settings { color: #888; font-size: 18px; text-decoration: none; }
+  .topbar .settings:hover { color: #fff; }
+
+  /* ─── Header (返回 + 团队名 + 状态 + CTAs) ─── */
+  .team-header {
+    background: #1a1f2e; border-radius: 6px; padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 14px;
+    border-left: 4px solid #4ade80;
+  }
+  .team-header.paused  { border-left-color: #facc15; }
+  .team-header.archived { border-left-color: #4b5563; }
+  .team-header .back {
+    color: #888; text-decoration: none; font-size: 13px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .team-header .back:hover { color: #fff; }
+  .team-header .icon { font-size: 22px; }
+  .team-header .title { font-size: 18px; font-weight: 600; color: #fff; }
+  .team-header .status-line { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #888; }
+  .status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .status-dot.active { background: #4ade80; box-shadow: 0 0 6px #4ade8088; }
+  .status-dot.paused { background: #facc15; }
+  .status-dot.archived { background: #4b5563; }
+  .status-text.active { color: #4ade80; }
+  .status-text.paused { color: #facc15; }
+  .status-text.archived { color: #6b7280; }
+  .team-header .actions { display: flex; gap: 6px; }
+  .btn {
+    padding: 6px 12px; border-radius: 4px; font-size: 12px; cursor: pointer;
+    background: #0f1419; color: #e6e6e6; border: 1px solid #374151;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .btn:hover { background: #1f2937; border-color: #4b5563; }
+  .btn.primary { background: #064e3b; border-color: #065f46; color: #6ee7b7; }
+  .btn.primary:hover { background: #065f46; }
+  .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+  /* ─── Stats bar ─── */
+  .stats {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    background: #1a1f2e; border-radius: 6px; padding: 12px 18px;
+    margin-bottom: 14px; font-size: 12px; color: #888;
+    align-items: center;
+  }
+  .stats .item .v { color: #fff; font-weight: 600; margin-right: 2px; }
+  .stats .sep { color: #374151; }
+
+  /* ─── 3-column body ─── */
+  .body3 {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1.2fr;
+    gap: 12px;
+  }
+  @media (max-width: 1100px) {
+    .body3 { grid-template-columns: 1fr; }
+  }
+  .col-card {
+    background: #1a1f2e; border-radius: 6px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .col-card h2 {
+    font-size: 13px; font-weight: 600; color: #fff;
+    text-transform: uppercase; letter-spacing: 0.4px;
+    padding-bottom: 8px; border-bottom: 1px solid #0f1419;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .col-card h2 .count { font-size: 11px; color: #888; background: #0f1419; padding: 2px 7px; border-radius: 10px; }
+
+  /* ─── Members list (left) ─── */
+  .member {
+    display: flex; align-items: center; gap: 8px; padding: 6px 0;
+    border-bottom: 1px solid #0f1419;
+  }
+  .member:last-of-type { border-bottom: none; }
+  .member .avatar {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; font-size: 10px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center;
+    text-transform: uppercase; letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+  .member .avatar.lead { box-shadow: 0 0 0 1px #facc15; }
+  .member .avatar.offline { background: #374151; color: #6b7280; }
+  .member .profile { font-size: 13px; color: #fff; font-family: ui-monospace, Menlo, monospace; }
+  .member .role { font-size: 11px; color: #6b7280; flex: 1; }
+  .member .lead-tag { font-size: 10px; color: #facc15; }
+  .member .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: #4b5563; }
+  .member .online-dot  { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+
+  .add-member-btn {
+    margin-top: 4px; padding: 6px; border-radius: 4px;
+    background: #0f1419; color: #888; font-size: 12px;
+    border: 1px dashed #374151; cursor: pointer; text-align: center;
+  }
+  .add-member-btn:hover { background: #1f2937; color: #e6e6e6; }
+
+  /* ─── Workflow DAG (left bottom) ─── */
+  .subhead {
+    font-size: 11px; color: #888; text-transform: uppercase;
+    letter-spacing: 0.4px; margin-top: 4px;
+  }
+  .workflow-list {
+    display: flex; flex-direction: column; gap: 4px; padding: 4px 0;
+  }
+  .wf-step {
+    display: flex; align-items: center; gap: 8px; padding: 4px 6px;
+    background: #0f1419; border-radius: 3px; font-size: 12px;
+  }
+  .wf-step .num { color: #6b7280; font-family: ui-monospace, Menlo, monospace; font-size: 10px; }
+  .wf-step .profile { color: #fff; flex: 1; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+  .wf-step .arrow { color: #4b5563; font-size: 10px; }
+
+  /* ─── Assets (left bottom) ─── */
+  .assets { display: flex; flex-direction: column; gap: 4px; }
+  .asset {
+    display: flex; align-items: center; gap: 6px; padding: 5px 6px;
+    background: #0f1419; border-radius: 3px; font-size: 12px;
+  }
+  .asset .icon { color: #60a5fa; }
+  .asset .name { color: #fff; flex: 1; }
+  .asset .type { color: #6b7280; font-size: 10px; }
+
+  /* ─── 9-state histogram (middle) ─── */
+  .histogram { display: flex; flex-direction: column; gap: 6px; padding: 4px 0; }
+  .histo-row {
+    display: grid; grid-template-columns: 70px 26px 1fr;
+    align-items: center; gap: 8px; font-size: 12px;
+  }
+  .histo-row .label { color: #9ca3af; }
+  .histo-row .count { color: #fff; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+  .histo-row .bar-track {
+    background: #0f1419; height: 10px; border-radius: 2px; overflow: hidden;
+  }
+  .histo-row .bar-fill {
+    height: 100%; transition: width 0.3s;
+  }
+  .histo-row.zero .count { color: #4b5563; }
+  .histo-total {
+    margin-top: 6px; padding-top: 8px; border-top: 1px solid #0f1419;
+    font-size: 12px; color: #888; text-align: right;
+  }
+  .histo-total .v { color: #fff; font-weight: 600; }
+
+  /* ─── Recent tasks (right) ─── */
+  .recent-task {
+    background: #0f1419; border-radius: 4px; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+    border-left: 3px solid var(--status-color, #4b5563);
+  }
+  .recent-task .row1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; color: #9ca3af; }
+  .recent-task .row1 .id { font-family: ui-monospace, Menlo, monospace; color: #6b7280; font-size: 10px; }
+  .recent-task .row1 .status-pill {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 10px; font-weight: 500; color: var(--status-color, #6b7280);
+    background: color-mix(in srgb, var(--status-color, #6b7280) 18%, transparent);
+  }
+  .recent-task .row1 .age { color: #6b7280; }
+  .recent-task .row1 .age.blocked { color: #f87171; }
+  .recent-task .row1 .age.running { color: #4ade80; }
+  .recent-task .title { font-size: 12px; color: #fff; line-height: 1.4; }
+  .recent-task .open {
+    align-self: flex-end; font-size: 10px; color: #60a5fa;
+    text-decoration: none; padding: 1px 6px; border-radius: 3px;
+    background: #1a1f2e;
+  }
+  .recent-task .open:hover { background: #1f2937; }
+
+  .kanban-link {
+    display: block; text-align: center; margin-top: 6px; padding: 8px;
+    background: #0f1419; border-radius: 4px; color: #60a5fa;
+    text-decoration: none; font-size: 12px;
+  }
+  .kanban-link:hover { background: #1f2937; color: #93c5fd; }
+
+  /* ─── Empty / error ─── */
+  .full {
+    grid-column: 1 / -1;
+    background: #1a1f2e; border-radius: 6px; padding: 36px;
+    text-align: center; color: #888; font-size: 13px;
+  }
+  .full .big { font-size: 36px; margin-bottom: 10px; }
+  .full .msg { color: #e6e6e6; font-size: 15px; margin-bottom: 6px; }
+  .full .hint { color: #6b7280; font-size: 12px; }
+  .full .err { color: #fca5a5; font-size: 12px; }
+
+  /* ─── Footer ─── */
+  .footer {
+    margin-top: 18px; color: #666; font-size: 12px; text-align: center;
+  }
+  .footer a { color: #60a5fa; text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ─── Refresh chip ─── */
+  .refresh-chip { font-size: 11px; color: #6b7280; }
+  .refresh-chip .live { color: #4ade80; }
+  .refresh-chip .stale { color: #facc15; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">⚕ Hermes</span>
+  <span class="breadcrumb" id="crumb"><a href="/dashboard.html">Teams</a></span>
+  <span class="spacer"></span>
+  <span class="refresh-chip" id="refreshChip">⟳ — · 10s 自动刷新</span>
+  <a href="#" class="settings" title="设置">⚙</a>
+</div>
+
+<div id="root">
+  <div class="full">
+    <div class="big">⏳</div>
+    <div class="msg">加载中…</div>
+    <div class="hint" id="slugHint">从 URL 解析 slug</div>
+  </div>
+</div>
+
+<div class="footer">
+  <a href="/dashboard.html">Dashboard</a> ·
+  <a href="/team-kanban.html">任务看板</a> ·
+  <a href="/data.json">/data.json</a>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  9 态任务 (与 kanban_db.VALID_STATUSES + dashboard.html 对齐)
+// ═══════════════════════════════════════════════════════════
+const TASK_STATUSES = ['triage', 'todo', 'scheduled', 'ready', 'running', 'blocked', 'review', 'done', 'archived'];
+const STATUS_LABELS = {
+  triage:    'triage',    todo:      'todo',      scheduled: 'scheduled',
+  ready:     'ready',     running:   'running',   blocked:   'blocked',
+  review:    'review',    done:      'done',      archived:  'archived',
+};
+const STATUS_COLORS = {
+  triage:    '#6b7280',  todo:      '#60a5fa',  scheduled: '#a78bfa',
+  ready:     '#38bdf8',  running:   '#4ade80',  blocked:   '#f87171',
+  review:    '#facc15',  done:      '#9ca3af',  archived:  '#374151',
+};
+const STATUS_LABELS_CN = {
+  triage: '分诊', todo: '待办', scheduled: '计划', ready: '就绪',
+  running: '运行', blocked: '阻塞', review: '评审', done: '完成', archived: '归档',
+};
+
+// ═══════════════════════════════════════════════════════════
+//  State
+// ═══════════════════════════════════════════════════════════
+const state = {
+  slug: null,
+  team: null,
+  counts: {},
+  recentTasks: [],
+  recentLimit: 5,
+  pollHandle: null,
+  pollInterval: 10000, // 10s
+  lastLoaded: null,
+  loading: false,
+};
+
+// ═══════════════════════════════════════════════════════════
+//  Utils
+// ═══════════════════════════════════════════════════════════
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g,
+    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function getInitials(name) {
+  if (!name) return '?';
+  const s = String(name).replace(/[^a-zA-Z0-9一-鿿]/g, '');
+  if (!s) return String(name).slice(0, 2).toUpperCase();
+  return s.slice(0, 2).toUpperCase();
+}
+function shortId(id) {
+  if (!id) return '—';
+  const s = String(id);
+  if (s.startsWith('t_') && s.length > 9) return s.slice(2, 9);
+  return s.length > 12 ? s.slice(0, 12) : s;
+}
+function fmtAge(seconds) {
+  if (seconds == null || isNaN(seconds)) return '—';
+  if (seconds < 60) return `${Math.floor(seconds)}s`;
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h`;
+  return `${Math.floor(seconds / 86400)}d`;
+}
+function fmtAgeHours(hours) {
+  if (hours == null || isNaN(hours)) return '—';
+  if (hours < 1) return '<1h';
+  if (hours < 24) return `${Math.floor(hours)}h`;
+  return `${Math.floor(hours / 24)}d`;
+}
+function fmtBytes(mb) {
+  if (mb == null || isNaN(mb)) return '—';
+  if (mb < 1024) return `${mb} MB`;
+  return `${(mb / 1024).toFixed(1)} GB`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════════════════════
+async function fetchJson(url) {
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) return null;
+    return await r.json();
+  } catch (e) { return null; }
+}
+
+async function loadTeamDetail(slug) {
+  // /teams/{slug}.json → {slug, name, status, members, workflow, assets, ...}
+  return await fetchJson(`/teams/${encodeURIComponent(slug)}.json`);
+}
+
+async function loadRecentTasks(slug, limit) {
+  // /teams/{slug}/tasks.json?limit=N → {tasks, counts}
+  const url = `/teams/${encodeURIComponent(slug)}/tasks.json?limit=${limit}`;
+  return await fetchJson(url);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Placeholder data (API 未上线时)
+// ═══════════════════════════════════════════════════════════
+const PLACEHOLDER_TEAMS = {
+  'data-analytics': {
+    slug: 'data-analytics',
+    name: '数据分析 5 角色链',
+    icon: '📊',
+    status: 'active',
+    members: [
+      { profile: 'ba',         role: '业务分析', is_lead: true,  online: true  },
+      { profile: 'dataclean',  role: '数据清洗', is_lead: false, online: true  },
+      { profile: 'model',      role: '建模分析', is_lead: false, online: false },
+      { profile: 'visual',     role: '可视化',   is_lead: false, online: false },
+      { profile: 'report',     role: '报告撰写', is_lead: false, online: true  },
+    ],
+    workflow: [
+      { key: '1', profile: 'ba'        },
+      { key: '2', profile: 'dataclean' },
+      { key: '3', profile: 'model'     },
+      { key: '4', profile: 'visual'    },
+      { key: '5', profile: 'report'    },
+    ],
+    assets: [
+      { name: 'data-dict',     type: '知识库' },
+      { name: 'glossary',      type: '知识库' },
+      { name: 'segment-schema',type: 'schema' },
+    ],
+    task_summary: { triage: 0, todo: 2, scheduled: 1, ready: 1, running: 1, blocked: 2, review: 0, done: 18, archived: 1 },
+    sessions_total: 156,
+    running_profiles: 3,
+    last_active_age_hours: 23,
+    from_template: 't-data-analytics',
+  },
+  'software-dev': {
+    slug: 'software-dev',
+    name: '软件研发团队',
+    icon: '💻',
+    status: 'paused',
+    members: [
+      { profile: 'pm',     role: '产品', is_lead: true,  online: false },
+      { profile: 'work',   role: '开发', is_lead: false, online: false },
+      { profile: 'writer', role: '文档', is_lead: false, online: false },
+      { profile: 'sre',    role: '运维', is_lead: false, online: false },
+    ],
+    workflow: [
+      { key: '1', profile: 'pm'    },
+      { key: '2', profile: 'work'  },
+      { key: '3', profile: 'test'  },
+      { key: '4', profile: 'writer'},
+    ],
+    assets: [
+      { name: 'arch-decisions', type: '知识库' },
+    ],
+    task_summary: { triage: 1, todo: 3, scheduled: 0, ready: 0, running: 0, blocked: 0, review: 1, done: 8, archived: 0 },
+    sessions_total: 84,
+    running_profiles: 0,
+    last_active_age_hours: 168,
+    from_template: 't-software-dev',
+  },
+};
+
+const PLACEHOLDER_RECENT = {
+  'data-analytics': [
+    { id: 't_abc1234', title: '分析 Hermes 看板数据',  status: 'running', priority: 1, assignee: 'ba',        started_at: Math.floor(Date.now()/1000) - 305 },
+    { id: 't_def5678', title: '编写 README 文档',     status: 'blocked', priority: 2, assignee: 'report' },
+    { id: 't_ghi9012', title: '清洗业务数据',         status: 'todo',    priority: 1, assignee: 'dataclean' },
+    { id: 't_jkl3456', title: '调度每日清洗任务',     status: 'scheduled', priority: 2, assignee: 'dataclean' },
+    { id: 't_mno7890', title: '建模分析 · 留存',      status: 'ready',   priority: 0, assignee: 'model' },
+  ],
+  'software-dev': [
+    { id: 't_tria01', title: '拆分 Phase 2 子任务',  status: 'triage',  priority: 0, assignee: 'pm'   },
+    { id: 't_todo01', title: '实现 9 态 Kanban 前端', status: 'todo',    priority: 1, assignee: 'dev-2' },
+    { id: 't_rev001', title: 'TeamCard 组件 code review', status: 'review', priority: 1, assignee: 'tl' },
+    { id: 't_don01',  title: 'Tab 切换实现',          status: 'done',    priority: 1, assignee: 'dev-2' },
+  ],
+};
+
+function placeholderTeam(slug) {
+  return PLACEHOLDER_TEAMS[slug] || null;
+}
+function placeholderRecent(slug) {
+  const tasks = PLACEHOLDER_RECENT[slug] || [];
+  // 推导 counts
+  const counts = {};
+  TASK_STATUSES.forEach(s => counts[s] = 0);
+  for (const t of tasks) if (counts[t.status] != null) counts[t.status]++;
+  return { tasks, counts };
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Render
+// ═══════════════════════════════════════════════════════════
+function renderBreadcrumb(team) {
+  const crumb = document.getElementById('crumb');
+  const name = team && (team.name || team.slug) || state.slug;
+  crumb.innerHTML = `<a href="/dashboard.html">Teams</a><span class="sep">/</span><span style="color:#fff">${escapeHtml(name)}</span>`;
+}
+
+function renderHeader(team) {
+  const status = team.status || 'active';
+  const statusText = status === 'active' ? '● 活跃' : status === 'paused' ? '⏸ 暂停' : '○ 归档';
+  const icon = team.icon || (status === 'active' ? '📊' : status === 'paused' ? '💻' : '📋');
+  const isArchived = status === 'archived';
+  return `
+    <div class="team-header ${status}">
+      <a class="back" href="/dashboard.html">← 返回</a>
+      <span class="icon">${escapeHtml(icon)}</span>
+      <span class="title">${escapeHtml(team.name || team.slug)}</span>
+      <span class="status-line">
+        <span class="status-dot ${status}"></span>
+        <span class="status-text ${status}">${statusText}</span>
+      </span>
+      <span class="spacer" style="flex:1"></span>
+      <div class="actions">
+        <button class="btn" data-action="pause" data-slug="${escapeHtml(team.slug)}" ${isArchived ? 'disabled' : ''}>
+          ${status === 'paused' ? '▶ 恢复' : '⏸ 暂停'}
+        </button>
+        <button class="btn" data-action="config" data-slug="${escapeHtml(team.slug)}">⚙ 配置</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderStats(team) {
+  const totalTasks = TASK_STATUSES.reduce((a, s) => a + (state.counts[s] || 0), 0);
+  const totalDisk = (team.disk_mb != null) ? team.disk_mb : 167; // placeholder
+  return `
+    <div class="stats">
+      <span class="item"><span class="v">${(team.members || []).length}</span> profiles</span>
+      <span class="sep">·</span>
+      <span class="item"><span class="v">${totalTasks}</span> tasks</span>
+      <span class="sep">·</span>
+      <span class="item"><span class="v">${team.sessions_total || 0}</span> sessions</span>
+      <span class="sep">·</span>
+      <span class="item"><span class="v">${fmtBytes(totalDisk)}</span> disk</span>
+      <span class="sep">·</span>
+      <span class="item">last active: <span class="v">${fmtAgeHours(team.last_active_age_hours)}</span> ago</span>
+      ${team.from_template ? `<span class="sep">·</span>
+        <span class="item">从 <span class="v" style="font-family:ui-monospace,Menlo,monospace">${escapeHtml(team.from_template)}</span> 克隆</span>` : ''}
+    </div>
+  `;
+}
+
+function renderMembersCard(team) {
+  const members = team.members || [];
+  const html = members.map(m => {
+    const lead = m.is_lead ? ' lead' : '';
+    const offline = m.online === false ? ' offline' : '';
+    const dot = m.online === false
+      ? '<span class="offline-dot" title="离线"></span>'
+      : '<span class="online-dot" title="在线"></span>';
+    return `
+      <div class="member">
+        <span class="avatar${lead}${offline}" title="${escapeHtml(m.profile)}${m.role ? ' · ' + escapeHtml(m.role) : ''}${m.is_lead ? ' (lead)' : ''}">${escapeHtml(getInitials(m.profile))}</span>
+        <span class="profile">${escapeHtml(m.profile)}</span>
+        <span class="role">${escapeHtml(m.role || '')}</span>
+        ${m.is_lead ? '<span class="lead-tag">队长</span>' : ''}
+        ${dot}
+      </div>
+    `;
+  }).join('');
+
+  // 工作流 mini DAG
+  const wf = team.workflow || [];
+  const wfHtml = wf.length ? wf.map((s, i) => `
+    <div class="wf-step">
+      <span class="num">#${escapeHtml(s.key || (i + 1))}</span>
+      <span class="profile">${escapeHtml(s.profile)}</span>
+      ${i < wf.length - 1 ? '<span class="arrow">↓</span>' : ''}
+    </div>
+  `).join('') : '<div style="color:#4b5563;font-size:11px;padding:4px 6px">未配置工作流</div>';
+
+  // 资产
+  const assets = team.assets || [];
+  const assetsHtml = assets.length ? assets.map(a => `
+    <div class="asset">
+      <span class="icon">📦</span>
+      <span class="name">${escapeHtml(a.name)}</span>
+      <span class="type">${escapeHtml(a.type || '')}</span>
+    </div>
+  `).join('') : '<div style="color:#4b5563;font-size:11px;padding:4px 6px">暂无资产</div>';
+
+  return `
+    <div class="col-card">
+      <h2>团队成员 <span class="count">${members.length}</span></h2>
+      <div>${html || '<div style="color:#4b5563;font-size:11px;padding:4px 0">暂无成员</div>'}</div>
+      <button class="add-member-btn" data-action="add-member">+ 添加成员</button>
+
+      <div class="subhead" style="margin-top:6px">工作流</div>
+      <div class="workflow-list">${wfHtml}</div>
+
+      <div class="subhead" style="margin-top:6px">资产</div>
+      <div class="assets">${assetsHtml}</div>
+    </div>
+  `;
+}
+
+function renderHistogramCard() {
+  const total = TASK_STATUSES.reduce((a, s) => a + (state.counts[s] || 0), 0);
+  const max = Math.max(1, ...TASK_STATUSES.map(s => state.counts[s] || 0));
+  const rows = TASK_STATUSES.map(s => {
+    const n = state.counts[s] || 0;
+    const w = (n / max * 100).toFixed(1);
+    const color = STATUS_COLORS[s];
+    const label = `${STATUS_LABELS[s]} · ${STATUS_LABELS_CN[s]}`;
+    return `
+      <div class="histo-row ${n === 0 ? 'zero' : ''}">
+        <span class="label" title="${STATUS_LABELS[s]}">${escapeHtml(label)}</span>
+        <span class="count">${n}</span>
+        <span class="bar-track">
+          <span class="bar-fill" style="width:${w}%;background:${color}"></span>
+        </span>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="col-card">
+      <h2>任务状态分布 <span class="count">9 态</span></h2>
+      <div class="histogram">${rows}</div>
+      <div class="histo-total">合计 <span class="v">${total}</span> tasks</div>
+    </div>
+  `;
+}
+
+function renderRecentCard(team) {
+  const tasks = state.recentTasks || [];
+  const html = tasks.length ? tasks.map(t => {
+    const status = t.status || 'todo';
+    const color = STATUS_COLORS[status] || '#6b7280';
+    const id = shortId(t.id);
+    const title = t.title || '(无标题)';
+    const nowSec = Math.floor(Date.now() / 1000);
+    let age = '';
+    if (status === 'running' && t.started_at) {
+      age = `<span class="age running">⏱ ${fmtAge(nowSec - Number(t.started_at))}</span>`;
+    } else if (status === 'blocked') {
+      age = `<span class="age blocked">⚠ blocked</span>`;
+    } else if (status === 'done' && t.completed_at) {
+      age = `<span class="age">✓ ${fmtAge(nowSec - Number(t.completed_at))} ago</span>`;
+    } else {
+      age = `<span class="age">${STATUS_LABELS_CN[status] || status}</span>`;
+    }
+    return `
+      <div class="recent-task" style="--status-color:${color}">
+        <div class="row1">
+          <span class="id">#${escapeHtml(id)}</span>
+          <span class="status-pill">${escapeHtml(STATUS_LABELS[status])}</span>
+          ${age}
+        </div>
+        <div class="title">${escapeHtml(title)}</div>
+        <a class="open" href="#" data-task="${escapeHtml(t.id)}" data-slug="${escapeHtml(team.slug)}">查看 →</a>
+      </div>
+    `;
+  }).join('') : `<div style="color:#4b5563;font-size:12px;padding:14px;text-align:center">暂无任务</div>`;
+
+  return `
+    <div class="col-card">
+      <h2>最近任务 <span class="count">${tasks.length}</span></h2>
+      <div>${html}</div>
+      <a class="kanban-link" href="/team-kanban.html?slug=${encodeURIComponent(team.slug)}">→ 完整任务看板</a>
+    </div>
+  `;
+}
+
+function renderAll() {
+  const root = document.getElementById('root');
+  if (!state.team) {
+    root.innerHTML = `
+      <div class="full">
+        <div class="big">⚠</div>
+        <div class="msg">团队不存在</div>
+        <div class="hint">slug = <code>${escapeHtml(state.slug)}</code> · /teams/{slug}.json 返回 null</div>
+        <div class="hint" style="margin-top:6px"><a href="/dashboard.html" style="color:#60a5fa">← 返回 Teams 列表</a></div>
+      </div>
+    `;
+    return;
+  }
+  renderBreadcrumb(state.team);
+  root.innerHTML =
+    renderHeader(state.team) +
+    renderStats(state.team) +
+    `<div class="body3">` +
+      renderMembersCard(state.team) +
+      renderHistogramCard() +
+      renderRecentCard(state.team) +
+    `</div>`;
+}
+
+function renderError(msg, hint) {
+  const root = document.getElementById('root');
+  root.innerHTML = `
+    <div class="full">
+      <div class="big">⚠</div>
+      <div class="msg">${escapeHtml(msg)}</div>
+      <div class="hint">${escapeHtml(hint || '')}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Refresh chip
+// ═══════════════════════════════════════════════════════════
+function updateRefreshChip() {
+  const chip = document.getElementById('refreshChip');
+  if (!state.lastLoaded) { chip.textContent = '⟳ — · 10s 自动刷新'; return; }
+  const age = Math.floor((Date.now() - state.lastLoaded) / 1000);
+  chip.innerHTML = age < 15
+    ? `<span class="live">● live</span> · ${age}s ago · 10s 自动刷新`
+    : `<span class="stale">⚠ stale</span> · ${age}s ago · 10s 自动刷新`;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Data load
+// ═══════════════════════════════════════════════════════════
+async function loadAll() {
+  if (!state.slug) return;
+  state.loading = true;
+
+  // 1) 团队详情
+  let team = await loadTeamDetail(state.slug);
+  if (!team) {
+    // fallback 占位
+    team = placeholderTeam(state.slug);
+    if (!team) {
+      state.loading = false;
+      renderAll();
+      updateRefreshChip();
+      return;
+    }
+  }
+  state.team = team;
+
+  // 2) 最近任务 + 完整 counts
+  const recent = await loadRecentTasks(state.slug, state.recentLimit);
+  if (recent && Array.isArray(recent.tasks)) {
+    state.recentTasks = recent.tasks;
+    state.counts = recent.counts || {};
+  } else {
+    const ph = placeholderRecent(state.slug);
+    state.recentTasks = ph.tasks;
+    state.counts = state.counts && Object.keys(state.counts).length
+      ? state.counts  // 保留 team 端点的 counts
+      : ph.counts;
+  }
+
+  // 3) 团队端点可能带 task_summary，补全 counts
+  if (team.task_summary) {
+    state.counts = { ...state.counts, ...team.task_summary };
+  }
+
+  state.lastLoaded = Date.now();
+  state.loading = false;
+  renderAll();
+  updateRefreshChip();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Polling
+// ═══════════════════════════════════════════════════════════
+function startPolling() {
+  stopPolling();
+  state.pollHandle = setInterval(() => {
+    updateRefreshChip();
+    if (!state.loading) loadAll();
+  }, state.pollInterval);
+}
+function stopPolling() {
+  if (state.pollHandle) { clearInterval(state.pollHandle); state.pollHandle = null; }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Boot
+// ═══════════════════════════════════════════════════════════
+async function boot() {
+  // 解析 slug：URL ?slug=xxx > 路径 /teams/{slug} > 默认 data-analytics
+  const params = new URLSearchParams(location.search);
+  let slug = params.get('slug');
+
+  if (!slug) {
+    // 尝试从路径 /teams/{slug} 解析
+    const m = location.pathname.match(/^\/teams\/([^\/\?]+)\.html?$/);
+    if (m) slug = decodeURIComponent(m[1]);
+  }
+  if (!slug) slug = 'data-analytics';
+
+  state.slug = slug;
+  document.getElementById('slugHint').textContent = `slug = ${slug}`;
+
+  await loadAll();
+  startPolling();
+  setInterval(updateRefreshChip, 1000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  Events
+// ═══════════════════════════════════════════════════════════
+document.getElementById('root').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if (btn) {
+    const action = btn.dataset.action;
+    const slug = btn.dataset.slug;
+    if (action === 'pause') {
+      btn.disabled = true;
+      const isPaused = btn.textContent.includes('恢复');
+      btn.textContent = isPaused ? '⏳ 启动中…' : '⏳ 暂停中…';
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = isPaused ? '⏸ 暂停' : '▶ 恢复';
+      }, 800);
+    } else if (action === 'config') {
+      // phase1-04 上线后改 fetch('/api/teams/{slug}', {method:'PATCH'})
+      alert(`团队配置（占位）\nslug: ${slug}\n后续 phase1-04 上线后实装。`);
+    } else if (action === 'add-member') {
+      alert('添加成员（占位）\n后续 phase1-04 上线后实装。');
+    }
+    return;
+  }
+  const link = e.target.closest('a[data-task]');
+  if (link) {
+    e.preventDefault();
+    // 占位：复制 task id 到剪贴板
+    const id = link.dataset.task;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(id).catch(() => {});
+    }
+    alert(`任务详情（占位）\ntask id: ${id}\n后续 phase1-04 上线后实装 /tasks/{id}.html。`);
+  }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopPolling();
+  else startPolling();
+});
+
+boot();
+</script>
+</body>
+</html>
