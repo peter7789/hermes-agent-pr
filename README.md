@@ -2,7 +2,7 @@
 
 The Hermes stack profile management dashboard. Listens on `http://127.0.0.1:9120/` and provides:
 
-- **Profile cards** (`/`) — 14-profile health snapshot (sessions, disk, PID, HTTP status, last-used age)
+- **Profile cards** (`/`) — 13-profile health snapshot (sessions, disk, PID, HTTP status, last-used age)
 - **Patched chat** (`/chat`) — iframe to `/chat-proxy` with `hermesDesktop` mocks injected
 - **Raw reverse proxy** (`/chat-proxy/*`) — same-origin proxy to gateway at 9119
 - **Data API** (`/data.json`, `/quota.json`) — JSON view of profile state
