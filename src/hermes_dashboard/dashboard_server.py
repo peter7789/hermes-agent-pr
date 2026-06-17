@@ -28,6 +28,8 @@ PROFILES = ["work", "assistant", "playground", "pm", "writer",
 SCRIPT_DIR = Path(__file__).parent
 HTML_FILE = SCRIPT_DIR / "static" / "dashboard.html"
 CHAT_FIXED_FILE = SCRIPT_DIR / "static" / "chat-fixed.html"
+TEAM_KANBAN_FILE = SCRIPT_DIR / "static" / "team-kanban.html"
+TEAM_DETAIL_FILE = SCRIPT_DIR / "static" / "team-detail.html"
 DASHBOARD_URL = "http://127.0.0.1:9119/"
 UPSTREAM = "http://127.0.0.1:9119"
 PORT = 9120
@@ -295,6 +297,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self._send(200, HTML_FILE.read_bytes())
         elif path == "/chat":
             self._send(200, CHAT_FIXED_FILE.read_bytes())
+        elif path == "/team-kanban.html":
+            self._send(200, TEAM_KANBAN_FILE.read_bytes())
+        elif path == "/team-detail.html":
+            self._send(200, TEAM_DETAIL_FILE.read_bytes())
         elif path == "/data.json":
             now = time.time()
             if (now - self._cache["ts"]) > self._cache_ttl or self._cache["data"] is None:
