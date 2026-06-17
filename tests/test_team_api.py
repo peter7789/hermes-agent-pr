@@ -17,6 +17,7 @@ the live HTTP smoke checks against the running server (see
 
 from __future__ import annotations
 
+import os
 import sqlite3
 import sys
 import tempfile
@@ -157,7 +158,13 @@ def _seed_kanban_db(path: Path, tenant: str) -> None:
 
 
 class TeamApiTestBase(unittest.TestCase):
-    """Each test gets its own tmp teams root + tmp kanban DB."""
+    """Each test gets its own tmp teams root + tmp kanban DB.
+
+    PG is explicitly disabled here (HERMES_PG_DBNAME="") so the
+    fixtures-seeded YAML path runs. Tests that want to exercise the
+    real PG path live in ``test_team_pg.py`` and re-enable it via
+    setUp/tearDown of their own.
+    """
 
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
@@ -179,6 +186,10 @@ class TeamApiTestBase(unittest.TestCase):
         self._orig_default = teams_mod.DEFAULT_TEAMS_ROOT
         teams_mod.DEFAULT_TEAMS_ROOT = self.teams_root
 
+        # Force PG off — this suite is YAML-only by design.
+        self._orig_pg_env = os.environ.get("HERMES_PG_DBNAME")
+        os.environ["HERMES_PG_DBNAME"] = ""
+
         # Seed.
         self.team = _seed_team("alpha", self.teams_root)
         _seed_template(self.teams_root)
@@ -189,6 +200,10 @@ class TeamApiTestBase(unittest.TestCase):
         team_api.KANBAN_BOARDS_DIR = self._orig_boards
         team_api.KANBAN_CURRENT_FILE = self._orig_current
         teams_mod.DEFAULT_TEAMS_ROOT = self._orig_default
+        if self._orig_pg_env is None:
+            os.environ.pop("HERMES_PG_DBNAME", None)
+        else:
+            os.environ["HERMES_PG_DBNAME"] = self._orig_pg_env
         self._tmp.cleanup()
 
 

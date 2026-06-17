@@ -3,14 +3,20 @@
 This module backs the 5 team-facing GET endpoints added in phase1-04.
 It stays stdlib-only (urllib, sqlite3, json, pathlib) so dashboard_server.py
 can keep its zero-new-deps posture. The PG schema (migrations/001_init.sql)
-is the long-term source of truth for tasks; until that wire-up ships,
-this module reads the existing SQLite kanban DB at
+is the long-term source of truth for teams and templates; until that
+wire-up ships, this module reads the existing YAML teams on disk at
+``D:/hermes-stack/data/teams/{slug}.yaml`` (resolvable via
+``HERMES_TEAMS_ROOT``). Task counts come from the SQLite kanban DB at
 
     D:/hermes-stack/data/kanban/boards/<current>/kanban.db
 
 resolved via the ``D:/hermes-stack/data/kanban/current`` symlink-file
 written by ``hermes kanban boards switch <slug>``. This mirrors what the
 dispatcher does, so the dashboard always agrees with the live task state.
+
+Phase 1-13: team/template data is read from PG first
+(``hermes_dashboard.team_pg``), with YAML as the fallback. See
+:func:`_load_team_records` for the dispatcher.
 
 Five entry points:
 
@@ -32,8 +38,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hermes_dashboard.teams import (
-    TeamTemplate,
+from hermes_dashboard.team_pg import (
+    try_list_teams as _pg_list_teams,
+)
+from hermes_dashboard.team_pg import (
+    try_list_templates as _pg_list_templates,
+)
+from hermes_dashboard.team_pg import (
+    try_team_detail as _pg_team_detail,
 )
 from hermes_dashboard.teams import (
     list_teams as _list_teams,
@@ -119,6 +131,76 @@ def _open_kanban_ro() -> sqlite3.Connection | None:
         return None
     conn.row_factory = sqlite3.Row
     return conn
+
+
+# ---------------------------------------------------------------------------
+# Source-of-truth selection: PG primary, YAML fallback.
+# ---------------------------------------------------------------------------
+#
+# Phase 1-13 wires the 3 read endpoints (list_teams_summary, team_detail,
+# list_templates_summary) to PG via ``team_pg``. On any PG error (config
+# missing, connection refused, missing tables, query exception) the
+# PG module returns ``None`` and the YAML loader takes over. This keeps
+# the dashboard running in dev environments where PG isn't up.
+#
+# The shape returned by both paths is identical: a list of dicts with the
+# same keys. See :func:`_load_team_records` for the canonical schema.
+
+
+def _load_team_records() -> list[dict[str, Any]]:
+    """Return the canonical team-record list, PG first, YAML as fallback.
+
+    Canonical per-team dict keys::
+
+        id, slug, name, description, status, created_at, created_by,
+        members (list of {profile, role, order, is_lead} dicts),
+        workflow ({start, steps}),
+        assets (list), tools (list), stats (dict),
+        template_id, template_version, home_sort
+
+    PG path: :func:`hermes_dashboard.team_pg.try_list_teams`.
+    YAML fallback: :func:`hermes_dashboard.teams.list_teams` mapped through
+    :meth:`Team.to_dict` -> outer ``"team"`` envelope.
+    """
+    pg = _pg_list_teams()
+    if pg is not None:
+        return pg
+    out: list[dict[str, Any]] = []
+    for t in _list_teams():
+        td = t.to_dict()["team"]
+        out.append(td)
+    return out
+
+
+def _load_team_record(slug: str) -> dict[str, Any] | None:
+    """Single-team variant of :func:`_load_team_records`. ``None`` if absent.
+
+    Returns the canonical team-dict (same shape as one entry of
+    :func:`_load_team_records`).
+    """
+    pg = _pg_team_detail(slug)
+    if pg is not None:
+        return pg
+    team = _load_team(slug)
+    if team is None:
+        return None
+    return team.to_dict()["team"]
+
+
+def _load_template_records() -> list[dict[str, Any]]:
+    """Return template list, PG first, YAML as fallback.
+
+    Each entry is a canonical template dict with the same keys produced by
+    :meth:`TeamTemplate.to_dict` -> outer ``"template"`` envelope — so the
+    endpoint can pass them through transparently.
+    """
+    pg = _pg_list_templates()
+    if pg is not None:
+        return pg
+    out: list[dict[str, Any]] = []
+    for t in _list_templates():
+        out.append(t.to_dict()["template"])
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -256,24 +338,26 @@ def list_teams_summary() -> dict[str, Any]:
 
     A missing kanban DB degrades gracefully — teams still appear, just
     with ``task_count = 0`` and ``last_active_age_hours = null``.
+
+    Source: PG (12-table schema) when reachable, YAML fallback otherwise.
     """
-    teams = _list_teams()
+    teams = _load_team_records()
     conn = _open_kanban_ro()
     rows: list[dict[str, Any]] = []
     for t in teams:
         if conn is not None:
-            task_count = _task_total_for_tenant(conn, t.slug)
-            last_active = _last_active_age_hours(conn, t.slug)
+            task_count = _task_total_for_tenant(conn, t["slug"])
+            last_active = _last_active_age_hours(conn, t["slug"])
         else:
             task_count = 0
             last_active = None
         rows.append(
             {
-                "slug": t.slug,
-                "name": t.name,
-                "status": t.status,
-                "description": t.description,
-                "members": [m.to_dict() for m in t.members],
+                "slug": t["slug"],
+                "name": t["name"],
+                "status": t.get("status") or "active",
+                "description": t.get("description") or "",
+                "members": t.get("members") or [],
                 "task_count": task_count,
                 "last_active_age_hours": last_active,
             }
@@ -288,16 +372,19 @@ def list_teams_summary() -> dict[str, Any]:
 
 
 def team_detail(slug: str) -> dict[str, Any] | None:
-    """``GET /teams/{slug}.json`` body, or ``None`` if slug not found."""
-    team = _load_team(slug)
+    """``GET /teams/{slug}.json`` body, or ``None`` if slug not found.
+
+    Source: PG (12-table schema) when reachable, YAML fallback otherwise.
+    """
+    team = _load_team_record(slug)
     if team is None:
         return None
     conn = _open_kanban_ro()
     if conn is not None:
         try:
-            counts = _task_counts_for_tenant(conn, team.slug)
-            task_count = _task_total_for_tenant(conn, team.slug)
-            last_active = _last_active_age_hours(conn, team.slug)
+            counts = _task_counts_for_tenant(conn, team["slug"])
+            task_count = _task_total_for_tenant(conn, team["slug"])
+            last_active = _last_active_age_hours(conn, team["slug"])
         finally:
             conn.close()
     else:
@@ -305,22 +392,22 @@ def team_detail(slug: str) -> dict[str, Any] | None:
         task_count = 0
         last_active = None
     return {
-        "slug": team.slug,
-        "name": team.name,
-        "status": team.status,
-        "description": team.description,
-        "created_at": team.created_at,
-        "created_by": team.created_by,
-        "members": [m.to_dict() for m in team.members],
+        "slug": team["slug"],
+        "name": team["name"],
+        "status": team.get("status") or "active",
+        "description": team.get("description") or "",
+        "created_at": team.get("created_at") or "",
+        "created_by": team.get("created_by") or "",
+        "members": team.get("members") or [],
         "workflow": {
-            "start": team.workflow.get("start", ""),
-            "steps": [s.to_dict() for s in team.workflow.get("steps", [])],
+            "start": (team.get("workflow") or {}).get("start", ""),
+            "steps": (team.get("workflow") or {}).get("steps") or [],
         },
-        "assets": list(team.assets),
-        "tools": list(team.tools),
-        "stats": dict(team.stats),
-        "template_id": team.template_id,
-        "template_version": team.template_version,
+        "assets": list(team.get("assets") or []),
+        "tools": list(team.get("tools") or []),
+        "stats": dict(team.get("stats") or {}),
+        "template_id": team.get("template_id") or "",
+        "template_version": team.get("template_version") or "",
         "task_count": task_count,
         "task_counts": counts,
         "last_active_age_hours": last_active,
@@ -344,7 +431,7 @@ def team_tasks_grouped(slug: str) -> dict[str, Any] | None:
           }
         }
     """
-    if _load_team(slug) is None:
+    if _load_team_record(slug) is None:
         return None
     conn = _open_kanban_ro()
     if conn is None:
@@ -375,7 +462,7 @@ def team_kanban_view(slug: str) -> dict[str, Any] | None:
     team-kanban.html frontend expects: ``{tasks: [...], counts: {...}}``.
     Returns ``None`` if the team doesn't exist.
     """
-    if _load_team(slug) is None:
+    if _load_team_record(slug) is None:
         return None
     conn = _open_kanban_ro()
     if conn is None:
@@ -399,24 +486,27 @@ def team_kanban_view(slug: str) -> dict[str, Any] | None:
 
 
 def list_templates_summary() -> dict[str, Any]:
-    """``GET /templates.json`` body — wraps :func:`list_templates`."""
-    tpls: list[TeamTemplate] = _list_templates()
+    """``GET /templates.json`` body.
+
+    Source: PG (12-table schema) when reachable, YAML fallback otherwise.
+    """
+    tpls = _load_template_records()
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "count": len(tpls),
         "templates": [
             {
-                "id": t.id,
-                "name": t.name,
-                "description": t.description,
-                "category": t.category,
-                "icon": t.icon,
-                "clone_count": t.clone_count,
-                "rating": t.rating,
-                "builtin": t.builtin,
-                "author": t.author,
-                "tags": list(t.tags),
-                "member_count": len(t.member_template or []),
+                "id": t["id"],
+                "name": t["name"],
+                "description": t.get("description") or "",
+                "category": t.get("category") or "dev",
+                "icon": t.get("icon") or "",
+                "clone_count": int(t.get("clone_count") or 0),
+                "rating": float(t.get("rating") or 0.0),
+                "builtin": bool(t.get("builtin") or False),
+                "author": t.get("author") or "system",
+                "tags": list(t.get("tags") or []),
+                "member_count": len(t.get("member_template") or []),
             }
             for t in tpls
         ],
