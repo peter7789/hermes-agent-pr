@@ -7,9 +7,50 @@ name = "hermes-dashboard"
 version = "0.1.0"
 description = "Hermes stack profile management dashboard (port 9120)"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[project.optional-dependencies]
+# Dev tools (lint, format, type-check). Install with:
+#     pip install -e ".[dev]"
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.11",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
 hermes_dashboard = ["static/*.html"]
+
+# -----------------------------------------------------------------------------
+# Dev tool configuration
+# -----------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# dashboard_server.py was extracted byte-for-byte from data/scripts/ except
+# for 3 path-constant lines (per the pure-copy contract). Exclude it from
+# lint to avoid flagging pre-existing issues that would either need to be
+# fixed in place (violating the contract) or noqa'd individually.
+extend-exclude = ["src/hermes_dashboard/dashboard_server.py"]
+
+[tool.ruff.lint]
+# Defaults (E + F) + isort + pyupgrade. No D (docstring) since the project
+# doesn't mandate docstrings on every function.
+select = ["E", "F", "I", "UP", "W"]
+ignore = [
+    "E501",  # line length is governed by `line-length` above
+]
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+# The codebase isn't fully type-hinted yet. Turn on the safest subset.
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+# Don't fail on missing imports for libraries not in dev deps.
+ignore_missing_imports = true
+exclude = ["src/hermes_dashboard/dashboard_server.py"]

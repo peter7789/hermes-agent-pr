@@ -1,0 +1,36 @@
+# Pre-commit hooks for hermes-dashboard.
+#
+# Install once:
+#     pip install pre-commit
+#     pre-commit install
+#
+# Run on all files (without committing):
+#     pre-commit run --all-files
+#
+# Hooks are intentionally limited to fast, local operations:
+#   - ruff check + format (lint + auto-fix style issues)
+#   - standard pre-commit-hooks sanity checks (trailing whitespace, EOF newline, etc.)
+#
+# CI runs the smoke test on a Python matrix; pre-commit handles local lint
+# hygiene. Mypy is NOT in pre-commit (too slow + requires mypy cache
+# management); run it manually with `mypy src/hermes_dashboard/`.
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff
+        args: ["--fix"]
+      - id: ruff-format

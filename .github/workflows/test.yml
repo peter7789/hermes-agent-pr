@@ -1,0 +1,62 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  smoke:
+    name: smoke (${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install package
+        # No dev deps — the project itself is pure stdlib. The smoke test only
+        # needs `python -m unittest tests.test_smoke`. Lint/type-check are
+        # local-only (pre-commit + manual mypy) — see CLAUDE.md / README.
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run smoke test
+        run: |
+          PYTHONPATH=src python -m unittest tests.test_smoke -v
+
+      - name: Verify config.toml parses
+        run: |
+          # On CI, only config.toml.example is present (real config.toml is
+          # gitignored). Verify the example parses cleanly.
+          cp config.toml.example /tmp/test-config.toml
+          sed -i 's/your_db_user/root/' /tmp/test-config.toml
+          sed -i 's/your_db_password/mypass7789/' /tmp/test-config.toml
+          python -c "
+          import tomllib
+          with open('/tmp/test-config.toml', 'rb') as f:
+              cfg = tomllib.load(f)
+          assert cfg['database']['user'] == 'root'
+          assert cfg['database']['available_databases'] == ['mydb', 'postgres']
+          print('config.toml.example parses OK')
+          "
+
+      - name: Verify watchdog integration file exists
+        run: |
+          # Sanity check that the companion startup integration is in place.
+          # (CI can't reach the Windows-side watchdog but we can verify the
+          # repo's relative structure is correct.)
+          test -f src/hermes_dashboard/dashboard_server.py
+          test -f src/hermes_dashboard/__main__.py
+          test -f config.toml.example
