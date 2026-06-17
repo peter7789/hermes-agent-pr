@@ -34,13 +34,25 @@ tests/
   test_smoke.py
 scripts/
   parse_config.py        # stdlib tomllib-based config debug tool
-config.toml              # runtime config (DB connection, profiles, etc.) — see below
+config.toml.example      # config template (committed) — copy to config.toml to use
+config.toml              # LOCAL config (gitignored, contains secrets)
 CLAUDE.md                # encoding behavior guidelines + project-specific notes for AI tooling
+.github/workflows/       # CI (smoke test on Python 3.10/3.11/3.12)
+.pre-commit-config.yaml  # local pre-commit hooks (ruff lint + format)
+.editorconfig            # cross-IDE editor settings (LF, UTF-8, 4-space)
+LICENSE                  # MIT
 ```
 
 ## Configuration
 
-`config.toml` at the project root holds runtime configuration (database connection, available databases, future profile / quota overrides). Read it from Python via stdlib `tomllib`:
+`config.toml.example` is the committed template. Copy it to `config.toml` (gitignored) and fill in real values:
+
+```bash
+cp config.toml.example config.toml
+$EDITOR config.toml
+```
+
+`config.toml` holds runtime configuration (database connection, available databases, future profile / quota overrides). Read it from Python via stdlib `tomllib`:
 
 ```python
 import tomllib
@@ -88,9 +100,67 @@ The `scripts/` directory is intentionally stdlib-only — keep new scripts depen
 
 `CLAUDE.md` at the project root has detailed behavior guidelines + project-specific notes (PID / port / constraint reminders, debugging entry points, related memory index) for AI-assisted development sessions.
 
+### Dev tools (optional)
+
+Install dev-time tooling (linting, type-checking):
+
+```bash
+pip install -e ".[dev]"    # adds ruff + mypy
+```
+
+Linting (excludes the verbatim-extracted `dashboard_server.py` per the pure-copy contract):
+
+```bash
+ruff check src/ tests/ scripts/
+ruff format --check src/ tests/ scripts/
+```
+
+Type-checking:
+
+```bash
+mypy src/hermes_dashboard/ scripts/
+```
+
+Pre-commit hooks (runs ruff + standard hygiene on every commit):
+
+```bash
+pip install pre-commit
+pre-commit install
+```
+
+CI runs the smoke test on a Python 3.10/3.11/3.12 matrix via `.github/workflows/test.yml`. Linting and type-checking are intentionally **not** in CI — they're local-only, fast, and not gating the smoke test.
+
+## Development
+
+Quick reference for working on this codebase:
+
+```bash
+cd "D:/hermes-stack/repo/hermes-dashboard"
+
+# Run the 9120 server (foreground)
+PYTHONPATH=src python -m hermes_dashboard
+
+# Run the smoke test (stdlib unittest, no pytest required)
+PYTHONPATH=src python -m unittest tests.test_smoke -v
+
+# Inspect the runtime config (debug tool)
+python scripts/parse_config.py
+
+# Validate config.toml parses cleanly without writing any code
+python scripts/parse_config.py && echo "config OK"
+```
+
+The `scripts/` directory is intentionally stdlib-only — keep new scripts dependency-free to match the project ethos.
+
+`CLAUDE.md` at the project root has detailed behavior guidelines + project-specific notes (PID / port / constraint reminders, debugging entry points, related memory index) for AI-assisted development sessions.
+
 ## Origins
 
 Extracted 2026-06-17 from `D:/hermes-stack/data/scripts/dashboard-server.py`. See [`docs/superpowers/specs/2026-06-17-extract-dashboard-design.md`](docs/superpowers/specs/2026-06-17-extract-dashboard-design.md) for the extraction spec and [`docs/superpowers/plans/2026-06-17-extract-dashboard.md`](docs/superpowers/plans/2026-06-17-extract-dashboard.md) for the implementation plan.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).
 
 ## Related
 
