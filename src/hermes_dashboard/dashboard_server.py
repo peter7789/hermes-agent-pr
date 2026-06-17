@@ -483,4 +483,4 @@ if __name__ == "__main__":
     print(f"  /data.json       14-profile health JSON")
     print(f"  /quota.json      quota alerts")
     print(f"  8000/8080        forwarder to 9119 (for frontend hardcoded ports)")
-    http.server.HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()

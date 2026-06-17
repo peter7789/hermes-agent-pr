@@ -1,0 +1,19 @@
+{
+  "v": 2,
+  "n_reqs": 50,
+  "concurrency": 10,
+  "simulated_work_ms": 30,
+  "serial": {
+    "p50_ms": 190.76,
+    "p99_ms": 1745.69,
+    "min_ms": 33.25,
+    "max_ms": 1577.1
+  },
+  "threaded": {
+    "p50_ms": 33.66,
+    "p99_ms": 37.43,
+    "min_ms": 31.53,
+    "max_ms": 37.22
+  },
+  "p99_latency_reduction": 46.64
+}
